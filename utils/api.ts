@@ -1,0 +1,622 @@
+const API_BASE_URL =
+	process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+export async function login(
+	method: string = "POST",
+	p0: string,
+	body: object | null = null
+) {
+	try {
+		const res = await fetch(`${API_BASE_URL}/auth/login`, {
+			method,
+			headers: { "Content-Type": "application/json" },
+			body: body ? JSON.stringify(body) : null,
+		});
+
+		if (!res.ok) {
+			throw new Error(`API Error: ${res.status} ${res.statusText}`);
+		}
+
+		return await res.json();
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		throw new Error("Network error. Please try again.");
+	}
+}
+
+export async function companyProfile(
+	logoFile: File | null,
+	documentFiles: FileList | null,
+	companyDetails: any
+): Promise<any | null> {
+	const formData = new FormData();
+
+	// ✅ Append logo and documents
+	if (logoFile) formData.append("logo", logoFile);
+	if (documentFiles) {
+		Array.from(documentFiles).forEach((file) => {
+			formData.append("documents", file);
+		});
+	}
+
+	// ✅ Ensure companyId is added
+	if (companyDetails.companyId) {
+		formData.append("companyId", companyDetails.companyId);
+	} else {
+		console.error("❌ Company ID is missing in request!");
+		return null;
+	}
+
+	// ✅ Append other company details
+	Object.keys(companyDetails).forEach((key) => {
+		if (companyDetails[key] !== null && companyDetails[key] !== undefined) {
+			formData.append(key, String(companyDetails[key]));
+		}
+	});
+
+	// ✅ Authentication token
+	const token = localStorage.getItem("token");
+	if (!token) {
+		console.error("❌ No authentication token found.");
+		return null;
+	}
+
+	try {
+		const response = await fetch(
+			`${API_BASE_URL}/profile/${companyDetails.companyId}`,
+			{
+				method: "POST",
+				body: formData,
+				headers: { Authorization: `Bearer ${token}` },
+			}
+		);
+
+		if (!response.ok) {
+			const errorResponse = await response.json();
+			throw new Error(
+				`Profile Submission Failed: ${
+					errorResponse.error || response.statusText
+				}`
+			);
+		}
+
+		const data = await response.json();
+		console.log("✅ Profile Created Successfully:", data);
+		return data.profile;
+	} catch (error) {
+		console.error("❌ Error uploading files & submitting profile:", error);
+		return null;
+	}
+}
+export async function saveCompanyLocation(companyId: string, locations: any[]) {
+	const token = localStorage.getItem("token");
+
+	try {
+		const response = await fetch(
+			`${API_BASE_URL}/profile/${companyId}`, // ✅ Update the main profile
+			{
+				method: "PUT", // ✅ Use PUT to update profile
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+				body: JSON.stringify({ locations }),
+			}
+		);
+
+		if (!response.ok) {
+			const errorResponse = await response.json();
+			throw new Error(errorResponse.error || "Failed to save location");
+		}
+
+		return await response.json();
+	} catch (error) {
+		console.error("❌ Error saving location:", error);
+		return null;
+	}
+}
+
+export async function getUsersByCompany(companyId: string) {
+	const token = localStorage.getItem("token"); // Ensure authentication
+
+	if (!token) {
+		console.error("❌ No authentication token found.");
+		return null;
+	}
+
+	try {
+		const response = await fetch(`${API_BASE_URL}/user/company/${companyId}`, {
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		if (!response.ok) {
+			const errorResponse = await response.json();
+			throw new Error(errorResponse.error || "Failed to fetch company users");
+		}
+
+		return await response.json();
+	} catch (error) {
+		console.error("❌ Error fetching company users:", error);
+		return null;
+	}
+}
+
+export async function getTotalLeavesByCompany(companyId: string) {
+	const token = localStorage.getItem("token");
+
+	try {
+		console.log("🔹 Fetching leaves for companyId:", companyId);
+
+		const response = await fetch(`${API_BASE_URL}/leave/company/${companyId}`, {
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		if (!response.ok) {
+			const errorResponse = await response.json();
+			console.error("❌ API Error:", errorResponse);
+			throw new Error(errorResponse.error || "Failed to fetch total leaves");
+		}
+
+		const data = await response.json();
+		console.log("✅ Leaves Data Received:", data);
+		return data;
+	} catch (error) {
+		console.error("❌ Error fetching total leaves:", error);
+		return { totalLeaves: 0, leaveRecords: [] };
+	}
+}
+
+export async function getCompanyData(companyId: string, formattedDate: string) {
+	try {
+		const token = localStorage.getItem("token");
+
+		if (!token) {
+			throw new Error("No token found in localStorage!");
+		}
+
+		// Fetch users by company ID
+		const companyResponse = await fetch(
+			`${API_BASE_URL}/user/company/${companyId}`,
+			{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
+
+		if (!companyResponse.ok) {
+			throw new Error(
+				`Error fetching company data: ${companyResponse.statusText}`
+			);
+		}
+
+		const companyData = await companyResponse.json();
+		console.log("✅ Company Data:", companyData);
+
+		return companyData;
+	} catch (error) {
+		console.error("❌ API Error fetching company data:", error);
+		return null;
+	}
+}
+
+export async function createUser(formData: FormData, companyId: string) {
+	try {
+		const token = localStorage.getItem("token");
+
+		// 🔹 Log formData entries for debugging
+		for (const pair of formData.entries()) {
+			console.log(`📂 ${pair[0]}:`, pair[1]);
+		}
+
+		const response = await fetch(`${API_BASE_URL}/user/${companyId}`, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${token}`, // ✅ Ensure token is sent
+			},
+			body: formData, // ✅ FormData handles multipart/form-data
+		});
+
+		if (!response.ok) {
+			const errorData = await response.json();
+			throw new Error(`Error creating user: ${errorData.error}`);
+		}
+
+		// 🔹 Log response for debugging
+		const data = await response.json();
+		console.log("✅ User Created Successfully:", data);
+
+		return data;
+	} catch (error) {
+		console.error("❌ API Error creating user:", error);
+		return null;
+	}
+}
+
+export const getUserActivityStats = async (companyId: string) => {
+	try {
+		const token = localStorage.getItem("token"); // Get token from localStorage
+
+		if (!token) {
+			throw new Error("No token found. Please log in again.");
+		}
+
+		const response = await fetch(
+			`${API_BASE_URL}/dashboard/user-stats?companyId=${companyId}`,
+			{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`, // ✅ Include token in request
+				},
+			}
+		);
+
+		if (!response.ok) {
+			throw new Error(`Failed to fetch activity stats: ${response.status}`);
+		}
+
+		return await response.json();
+	} catch (error) {
+		console.error("Error fetching user activity stats:", error);
+		return null;
+	}
+};
+
+export const getCompanyLeaveRequests = async (companyId: string) => {
+	try {
+		const token = localStorage.getItem("token");
+		if (!token) {
+			throw new Error("No authentication token found!");
+		}
+		const response = await fetch(`${API_BASE_URL}/leave/company/${companyId}`, {
+			method: "GET",
+			credentials: "include", // Ensures authentication cookies are sent
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		if (!response.ok) {
+			throw new Error(`HTTP error! Status: ${response.status}`);
+		}
+
+		const data = await response.json();
+		return data;
+	} catch (error) {
+		console.error("❌ Error fetching total leaves by company:", error);
+		throw error;
+	}
+};
+
+export const getCompanyRequests = async (companyId: string) => {
+	try {
+		const token = localStorage.getItem("token"); // Get token from local storage (or use cookies)
+		if (!token) {
+			throw new Error("No authentication token found!");
+		}
+
+		const response = await fetch(
+			`${API_BASE_URL}/leave/company/comp/${companyId}`,
+			{
+				method: "GET",
+				credentials: "include", // Ensures authentication cookies are sent
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`, // Send token in header
+				},
+			}
+		);
+
+		if (!response.ok) {
+			throw new Error(`HTTP error! Status: ${response.status}`);
+		}
+
+		const data = await response.json();
+		return data;
+	} catch (error) {
+		console.error("❌ Error fetching company leave requests:", error);
+		throw error;
+	}
+};
+
+export const createNotification = async (
+	companyId: string | null, // ✅ Use companyId instead of userId
+	subject: string,
+	body: string
+) => {
+	if (!companyId) {
+		console.error("❌ Error: Missing companyId for notification request!");
+		return;
+	}
+
+	const token = localStorage.getItem("token");
+	if (!token) {
+		throw new Error("No authentication token found!");
+	}
+
+	const apiUrl = `${API_BASE_URL}/notifications/company/${companyId}`; // ✅ Update API URL
+	console.log("📌 Sending API Request to:", apiUrl);
+
+	const response = await fetch(apiUrl, {
+		method: "POST",
+		credentials: "include",
+		headers: {
+			"Content-Type": "application/json",
+			Authorization: `Bearer ${token}`,
+		},
+		body: JSON.stringify({ subject, body }),
+	});
+
+	if (!response.ok) {
+		throw new Error(`HTTP error! Status: ${response.status}`);
+	}
+
+	return await response.json();
+};
+
+export async function getCompanyProfile(companyId: string) {
+	const token = localStorage.getItem("token");
+	if (!token) {
+		console.error("❌ No authentication token found!");
+		return null;
+	}
+
+	try {
+		const response = await fetch(`${API_BASE_URL}/profile/${companyId}`, {
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		if (!response.ok) {
+			const errorResponse = await response.json();
+			console.error("❌ API Error:", errorResponse);
+			return null;
+		}
+
+		return await response.json();
+	} catch (error) {
+		console.error("❌ Network Error:", error);
+		return null;
+	}
+}
+
+export interface AdminUpdate {
+	id: string;
+	name?: string;
+	email?: string;
+	phoneNo?: string;
+	address?: string;
+	profileImage?: string;
+}
+
+export interface UpdateCompanyProfileData {
+	companyName?: string;
+	logo?: string;
+	website?: string;
+	phone?: string;
+	email?: string;
+	branch?: string;
+	admins?: AdminUpdate[];
+}
+
+export const updateCompanyProfile = async (
+	companyId: string,
+	data: UpdateCompanyProfileData,
+	token: string
+): Promise<any> => {
+	try {
+		const response = await fetch(
+			`${API_BASE_URL}/profile/Company/${companyId}`,
+			{
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(data),
+			}
+		);
+
+		if (!response.ok) {
+			const errorData = await response.json();
+			throw new Error(errorData.error || "Failed to update company profile");
+		}
+
+		return await response.json();
+	} catch (error: any) {
+		console.error("❌ Error updating company profile:", error.message);
+		throw { error: error.message || "Internal Server Error" };
+	}
+};
+
+export async function logout() {
+	try {
+		const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+			method: "GET",
+			credentials: "include",
+		});
+
+		if (!response.ok) {
+			throw new Error(
+				`Logout failed: ${response.status} ${response.statusText}`
+			);
+		}
+
+		localStorage.removeItem("token");
+
+		return await response.json();
+	} catch (error) {
+		console.error("❌ Error during logout:", error);
+		throw new Error("Logout failed. Please try again.");
+	}
+}
+
+export async function getEmployeeById(id: string) {
+	try {
+		const token = localStorage.getItem("token");
+		const response = await fetch(`${API_BASE_URL}/user/details/${id}`, {
+			method: "GET",
+			credentials: "include",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		if (!response.ok) {
+			throw new Error(
+				`Failed to fetch employee: ${response.status} ${response.statusText}`
+			);
+		}
+
+		const data = await response.json();
+		console.log("✅ Full employee data:", data);
+
+		// Return both user and attendance
+		return {
+			employee: data.user,
+			attendance: data.attendance,
+		};
+	} catch (error) {
+		console.error("❌ Error fetching employee details:", error);
+		throw new Error("Could not fetch employee details. Please try again.");
+	}
+}
+
+export const getCompanyLocations = async (companyId: string) => {
+	try {
+		const token = localStorage.getItem("token"); // or sessionStorage, based on your app
+
+		const res = await fetch(`${API_BASE_URL}/profile/${companyId}/locations`, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		});
+
+		if (!res.ok) throw new Error("Failed to fetch locations");
+
+		const data = await res.json();
+		return data.data; // assuming your backend returns { data: [...] }
+	} catch (error) {
+		console.error("Error fetching locations:", error);
+		throw error;
+	}
+};
+
+export const approveLeaveRequest = async (leaveId: string) => {
+	try {
+		const token = localStorage.getItem("token");
+
+		const res = await fetch(`${API_BASE_URL}/leave/approve/${leaveId}`, {
+			method: "PUT",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		});
+
+		if (!res.ok) throw new Error("Failed to approve leave");
+
+		const data = await res.json();
+		return data;
+	} catch (error) {
+		console.error("Error approving leave:", error);
+		throw error;
+	}
+};
+
+export const rejectLeaveRequest = async (leaveId: string) => {
+	try {
+		const token = localStorage.getItem("token");
+
+		const res = await fetch(`${API_BASE_URL}/leave/cancel/${leaveId}`, {
+			method: "DELETE",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		});
+
+		if (!res.ok) throw new Error("Failed to reject leave");
+
+		const data = await res.json();
+		return data;
+	} catch (error) {
+		console.error("Error rejecting leave:", error);
+		throw error;
+	}
+};
+
+export const getUserLeaves = async (userId: string) => {
+	try {
+		const token = localStorage.getItem("token");
+
+		const res = await fetch(`${API_BASE_URL}/leave/${userId}`, {
+			method: "GET",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		});
+
+		if (!res.ok) throw new Error("Failed to fetch user leaves");
+
+		const data = await res.json();
+		return data; // This will be the array of leave objects
+	} catch (error) {
+		console.error("Error fetching user leaves:", error);
+		throw error;
+	}
+};
+
+export const createSupportTicket = async (
+	subject: string,
+	description: string,
+	userId: string,
+	companyId: string
+) => {
+	try {
+		const token = localStorage.getItem("token");
+
+		const res = await fetch(
+			`${API_BASE_URL}/support-tickets/${userId}/${companyId}`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					subject,
+					description,
+					userId,
+					companyId,
+				}),
+			}
+		);
+
+		if (!res.ok) throw new Error("Failed to create support ticket");
+
+		const data = await res.json();
+		return data.ticket; // This will include the message and created ticket
+	} catch (error) {
+		console.error("Error creating support ticket:", error);
+		throw error;
+	}
+};
