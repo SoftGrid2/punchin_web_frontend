@@ -1,8 +1,6 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+// next.config.mjs
+export default {
 	experimental: {
 		missingSuspenseWithCSRBailout: false,
 	},
 };
-
-export default nextConfig;
