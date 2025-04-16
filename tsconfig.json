@@ -38,8 +38,6 @@
     "next-env.d.ts",
     "utils/extras/Threads.js"
     // ".next/types/**/*.ts" // Commented out to avoid referencing non-existent files
-    ,
-    ".next/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
