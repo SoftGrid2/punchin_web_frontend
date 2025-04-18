@@ -1,24 +1,22 @@
-// pages/profile.tsx (or any appropriate name for your page)
-"use client";
+// app/profile/page.tsx
+import { Suspense } from "react";
+import Profile from "../profile";
+import ProfileSkeleton from "@/components/ui/skeleton/ProfileSkeleton";
+import ClientLayout from "../client-layout";
 
-import { Suspense } from "react"; // Import Suspense
-import dynamic from "next/dynamic";
+export const metadata = {
+	title: "Employee Profile | Punchin",
+	description: "View and edit your employee profile details.",
+};
 
-// Dynamically import Profile with client-side rendering only
-const Profile = dynamic(() => import("../profile"), { ssr: false });
-const ProfileSkeleton = dynamic(
-	() => import("@/components/ui/skeleton/ProfileSkeleton"),
-	{ ssr: false }
-);
+export const dynamic = "force-dynamic"; // Required for useSearchParams
 
-const ProfilePage = () => {
+export default function ProfilePage() {
 	return (
-		<div className="flex items-center justify-center h-screen">
+		<ClientLayout pathname="/profile">
 			<Suspense fallback={<ProfileSkeleton />}>
 				<Profile />
 			</Suspense>
-		</div>
+		</ClientLayout>
 	);
-};
-
-export default ProfilePage;
+}

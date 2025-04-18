@@ -39,7 +39,7 @@ export default function RootLayout({
 			<body>
 				<ReactQueryProvider>
 					<SocketProvider />
-					<ClientLayout>{children}</ClientLayout>
+					{children}
 				</ReactQueryProvider>
 			</body>
 		</html>

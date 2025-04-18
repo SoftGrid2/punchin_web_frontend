@@ -1,35 +1,31 @@
-"use client"; // Ensure this runs on the client side
-
+// app/client-layout.tsx
+"use client";
 import { Sidebar } from "./sidebar";
-import { usePathname } from "next/navigation";
-import { useMemo } from "react";
 import { ToastContainer } from "react-toastify";
 
 export default function ClientLayout({
 	children,
+	pathname,
 }: {
 	children: React.ReactNode;
+	pathname: string;
 }) {
-	const pathname = usePathname();
-
-	// Memoized condition to determine whether to show the sidebar
-	const showSidebar = useMemo(
-		() =>
-			!["/login", "/company-registration", "/", "/work", "/contact"].includes(
-				pathname
-			),
-		[pathname]
-	);
+	// Determine whether to show the sidebar based on pathname prop
+	const showSidebar = ![
+		"/login",
+		"/company-registration",
+		"/",
+		"/work",
+		"/contact",
+	].includes(pathname);
 
 	return (
 		<div className="flex h-screen">
-			{/* Sidebar only if showSidebar is true */}
 			{showSidebar && <Sidebar />}
-			{/* Main content area */}
 			<div
 				className={`flex-1 bg-white overflow-auto ${showSidebar ? "p-6" : ""}`}>
 				{children}
-			</div>{" "}
+			</div>
 			<ToastContainer
 				position="top-right"
 				autoClose={3000}

@@ -53,7 +53,7 @@ export default function Body() {
 				<div className="absolute left-10 top-52 transform -translate-y-1/2">
 					<DrawCircleText />
 
-					<div className="absolute left-[400px] top-32 hidden show-above-1024">
+					<div className="absolute hidden lg:block">
 						<svg
 							className="absolute top-12 right-4 w-8 h-8 z-10 opacity-80 svg-linear"
 							viewBox="0 0 24 24"
@@ -91,6 +91,8 @@ export default function Body() {
 						</button>
 					</div>
 					<Image
+						width={400}
+						height={400}
 						src="/1.png"
 						alt="Employee Tracking"
 						className="hidden lg:block lg:w-[400px] lg:h-[400px] 2xl:w-[600px] rounded-lg shadow-lg"

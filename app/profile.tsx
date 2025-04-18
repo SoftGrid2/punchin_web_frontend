@@ -19,7 +19,8 @@ import { getCompanyProfile, logout } from "utils/api";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import ProfileSkeleton from "@/components/ui/skeleton/ProfileSkeleton";
-import { GetServerSideProps } from "next";
+
+
 
 export default function Profile() {
 	const searchParams = useSearchParams();
@@ -316,20 +317,4 @@ export default function Profile() {
 		</div>
 	);
 }
-export const getServerSideProps: GetServerSideProps = async (context) => {
-	const { companyId, id } = context.query;
 
-	// Validate and ensure the query parameters are present
-	if (!companyId || !id) {
-		return {
-			notFound: true, 
-		};
-	}
-
-	return {
-		props: {
-			companyId: companyId as string,
-			userId: id as string,
-		},
-	};
-};
