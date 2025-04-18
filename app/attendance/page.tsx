@@ -4,7 +4,7 @@ import { Attendance } from "@/components/main/attendance";
 import SingleSkeleton from "@/components/ui/skeleton/SingletonSkeleton";
 import ClientLayout from "../client-layout";
 
-export const dynamic = "force-dynamic"; // Ensure dynamic rendering for useSearchParams
+export const dynamic = "force-dynamic"; 
 
 export default function AttendancePage() {
 	return (
