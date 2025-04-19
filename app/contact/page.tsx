@@ -10,18 +10,21 @@ export default function Contact() {
 			{/* Contact Form Section with iframe as background */}
 			<div className="h-auto flex items-center justify-center py-20 px-4 relative">
 				{/* Add the iframe behind the contact form */}
-				<iframe
-					src="https://my.spline.design/gitnesssplinetest-4x8JNxYeCFiAunQHryT488Gl/"
-					frameBorder="0"
-					width="100%"
-					height="100%"
-					className="absolute top-0 left-0 w-full h-full z-10 blur-md"></iframe>
+				<video
+					autoPlay
+					muted
+					loop
+					playsInline
+					className="absolute top-0 left-0 w-full h-full z-10 blur-md object-cover">
+					<source src="/v.mp4" type="video/mp4" />
+					Your browser does not support the video tag.
+				</video>
 
 				<div className="max-w-lg w-full relative z-30">
-					<h1 className="text-4xl text-center text-white font-extrabold relative z-20 mb-24">
+					<h1 className="text-4xl text-center text-white font-extrabold relative z-20 mb-12">
 						Contact Us
 					</h1>
-					<div className="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
+					<div className="bg-black/50 backdrop-blur-3xl rounded-lg shadow-xl overflow-hidden">
 						<div className="p-8">
 							<h2 className="text-center text-3xl font-extrabold text-white">
 								Get in Touch
@@ -31,7 +34,7 @@ export default function Contact() {
 							</p>
 							<form
 								method="POST"
-								action="mailto:your-email@example.com?subject=Contact Us&body=Name: %0A Phone: %0A Email: %0A Message: "
+								action="mailto:softgridinfo2@gmail.com?subject=Contact Us&body=Name: %0A Phone: %0A Email: %0A Message: "
 								className="mt-8 space-y-6">
 								<div className="space-y-4">
 									<div>

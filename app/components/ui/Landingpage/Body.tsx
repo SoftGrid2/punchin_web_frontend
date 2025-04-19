@@ -7,6 +7,7 @@ import { WobbleCardDemo } from "utils/effects/Wobblecard";
 import InfiniteTestimonialSlider from "./Testimonals";
 import { SafariDemo } from "@/components/ui/utilitycomponents/safariDemo";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Body() {
 	return (
@@ -53,9 +54,9 @@ export default function Body() {
 				<div className="absolute left-10 top-52 transform -translate-y-1/2">
 					<DrawCircleText />
 
-					<div className="absolute hidden lg:block">
+					<div className="absolute hidden  lg:block">
 						<svg
-							className="absolute top-12 right-4 w-8 h-8 z-10 opacity-80 svg-linear"
+							className="absolute top-12 right-12 w-8 h-8 z-10 opacity-80 svg-linear"
 							viewBox="0 0 24 24"
 							fill="none"
 							xmlns="http://www.w3.org/2000/svg">
@@ -67,7 +68,7 @@ export default function Body() {
 							/>
 						</svg>
 
-						<div className="relative bg-purple-700 px-4 py-2 rounded-full animate-bounce transition-all text-white rotate-12 hover:bg-purple-800 text-center">
+						<div className="relative bg-purple-700 px-4 py-2 ml-[480px] rounded-full animate-bounce transition-all text-white rotate-12 hover:bg-purple-800 text-center">
 							Get Access Today
 						</div>
 					</div>
@@ -77,12 +78,13 @@ export default function Body() {
 					</p>
 				</div>
 
-				<div className="mt-96 ml-24  flex justify-start">
-					<ShinyButton className="bg-blue-600 hover:bg-blue-700">
-						Contact Us
-					</ShinyButton>
+				<div className="mt-96 ml-24 flex justify-start">
+					<Link href="/contact" passHref>
+						<ShinyButton className="bg-blue-600 hover:bg-blue-700">
+							Contact Us
+						</ShinyButton>
+					</Link>
 				</div>
-
 				{/* Right Side: Image */}
 				<div className="absolute right-2 top-76 transform -translate-y-1/2">
 					<div className="absolute -top-12 right-46 z-10 backdrop-blur-3xl">
