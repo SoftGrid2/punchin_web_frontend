@@ -15,8 +15,8 @@ export default function Contact() {
 					muted
 					loop
 					playsInline
-					className="absolute top-0 left-0 w-full h-full z-10 blur-md object-cover">
-					<source src="/v.mp4" type="video/mp4" />
+					className="absolute top-0 left-0 w-full h-full z-10 blur-xl object-cover">
+					<source src="/v1.mp4" type="video/mp4" />
 					Your browser does not support the video tag.
 				</video>
 
