@@ -87,7 +87,7 @@ export default function Footer() {
 						</Link>
 						{/* Instagram */}
 						<Link
-							href="https://www.instagram.com/zynotexventures_ventures/"
+							href="https://www.instagram.com/zynotex_ventures/"
 							aria-label="Instagram">
 							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
