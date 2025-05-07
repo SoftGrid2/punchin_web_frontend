@@ -73,7 +73,9 @@ export default function Footer() {
 					</div>
 					<div className="flex space-x-4 mt-6">
 						{/* Facebook */}
-						<Link href="#" aria-label="Facebook">
+						<Link
+							href="https://www.facebook.com/profile.php?id=61575959492173"
+							aria-label="Facebook">
 							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
@@ -85,7 +87,7 @@ export default function Footer() {
 						</Link>
 						{/* Instagram */}
 						<Link
-							href="https://www.instagram.com/softgrid_info_pvt_ltd?igsh=ZDRxMmR0Mzg3dXJv"
+							href="https://www.instagram.com/zynotexventures_ventures/"
 							aria-label="Instagram">
 							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
@@ -98,7 +100,7 @@ export default function Footer() {
 						</Link>
 						{/* LinkedIn */}
 						<Link
-							href="https://www.linkedin.com/company/softgrid-info-pvt-ltd/"
+							href="https://www.linkedin.com/in/zynotex-ventures-6022b2364/"
 							aria-label="LinkedIn">
 							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
