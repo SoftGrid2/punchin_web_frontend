@@ -1,7 +1,10 @@
 // app/client-layout.tsx
 "use client";
+import { useSession } from "next-auth/react";
 import { Sidebar } from "./sidebar";
 import { ToastContainer } from "react-toastify";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function ClientLayout({
 	children,
@@ -10,7 +13,10 @@ export default function ClientLayout({
 	children: React.ReactNode;
 	pathname: string;
 }) {
-	// Determine whether to show the sidebar based on pathname prop
+	const router = useRouter();
+
+	// Check session status, and redirect to /not-found if not authenticated
+
 	const showSidebar = ![
 		"/login",
 		"/company-registration",

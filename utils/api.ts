@@ -1,6 +1,13 @@
 const API_BASE_URL =
 	process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
+export function getCookie(name: string): string | null {
+	const value = `; ${document.cookie}`;
+	const parts = value.split(`; ${name}=`);
+	if (parts.length === 2) return parts.pop()!.split(";").shift() || null;
+	return null;
+}
+
 export async function login(
 	method: string = "POST",
 	p0: string,
@@ -17,6 +24,77 @@ export async function login(
 			throw new Error(`API Error: ${res.status} ${res.statusText}`);
 		}
 
+		return await res.json();
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		throw new Error("Network error. Please try again.");
+	}
+}
+
+export async function forgotPassword(method: string = "POST", email: string) {
+	try {
+		const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+			method,
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ email }), // Send email in the request body
+		});
+
+		if (!res.ok) {
+			throw new Error(`API Error: ${res.status} ${res.statusText}`);
+		}
+
+		return await res.json(); // Returns the response from the backend, e.g., success message
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		throw new Error("Network error. Please try again.");
+	}
+}
+
+// Verify OTP
+export async function verifyOtp(email: string, otp: string) {
+	try {
+		const res = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ email, otp }),
+		});
+		if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
+		return await res.json();
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		throw new Error("Network error. Please try again.");
+	}
+}
+
+// Resend OTP
+export async function resendOtp(email: string) {
+	try {
+		const res = await fetch(`${API_BASE_URL}/auth/resend-otp`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ email }),
+		});
+		if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
+		return await res.json();
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		throw new Error("Network error. Please try again.");
+	}
+}
+
+// Reset Password
+export async function resetPassword(
+	email: string,
+	newPassword: string,
+	confirmPassword: string
+) {
+	try {
+		const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ email, newPassword, confirmPassword }),
+		});
+		if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
 		return await res.json();
 	} catch (error) {
 		console.error("API Fetch Error:", error);
@@ -55,7 +133,7 @@ export async function companyProfile(
 	});
 
 	// ✅ Authentication token
-	const token = localStorage.getItem("token");
+	const token = getCookie("token");
 	if (!token) {
 		console.error("❌ No authentication token found.");
 		return null;
@@ -89,7 +167,7 @@ export async function companyProfile(
 	}
 }
 export async function saveCompanyLocation(companyId: string, locations: any[]) {
-	const token = localStorage.getItem("token");
+	const token = getCookie("token");
 
 	try {
 		const response = await fetch(
@@ -117,7 +195,7 @@ export async function saveCompanyLocation(companyId: string, locations: any[]) {
 }
 
 export async function getUsersByCompany(companyId: string) {
-	const token = localStorage.getItem("token"); // Ensure authentication
+	const token = getCookie("token"); // Ensure authentication
 
 	if (!token) {
 		console.error("❌ No authentication token found.");
@@ -146,7 +224,7 @@ export async function getUsersByCompany(companyId: string) {
 }
 
 export async function getTotalLeavesByCompany(companyId: string) {
-	const token = localStorage.getItem("token");
+	const token = getCookie("token");
 
 	try {
 		console.log("🔹 Fetching leaves for companyId:", companyId);
@@ -176,7 +254,7 @@ export async function getTotalLeavesByCompany(companyId: string) {
 
 export async function getCompanyData(companyId: string, formattedDate: string) {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 
 		if (!token) {
 			throw new Error("No token found in localStorage!");
@@ -212,7 +290,7 @@ export async function getCompanyData(companyId: string, formattedDate: string) {
 
 export async function createUser(formData: FormData, companyId: string) {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 
 		// 🔹 Log formData entries for debugging
 		for (const pair of formData.entries()) {
@@ -245,7 +323,7 @@ export async function createUser(formData: FormData, companyId: string) {
 
 export const getUserActivityStats = async (companyId: string) => {
 	try {
-		const token = localStorage.getItem("token"); // Get token from localStorage
+		const token = getCookie("token"); // Get token from localStorage
 
 		if (!token) {
 			throw new Error("No token found. Please log in again.");
@@ -275,7 +353,7 @@ export const getUserActivityStats = async (companyId: string) => {
 
 export const getCompanyLeaveRequests = async (companyId: string) => {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 		if (!token) {
 			throw new Error("No authentication token found!");
 		}
@@ -302,7 +380,7 @@ export const getCompanyLeaveRequests = async (companyId: string) => {
 
 export const getCompanyRequests = async (companyId: string) => {
 	try {
-		const token = localStorage.getItem("token"); // Get token from local storage (or use cookies)
+		const token = getCookie("token"); // Get token from local storage (or use cookies)
 		if (!token) {
 			throw new Error("No authentication token found!");
 		}
@@ -341,7 +419,7 @@ export const createNotification = async (
 		return;
 	}
 
-	const token = localStorage.getItem("token");
+	const token = getCookie("token");
 	if (!token) {
 		throw new Error("No authentication token found!");
 	}
@@ -367,7 +445,7 @@ export const createNotification = async (
 };
 
 export async function getCompanyProfile(companyId: string) {
-	const token = localStorage.getItem("token");
+	const token = getCookie("token");
 	if (!token) {
 		console.error("❌ No authentication token found!");
 		return null;
@@ -468,7 +546,7 @@ export async function logout() {
 
 export async function getEmployeeById(id: string) {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 		const response = await fetch(`${API_BASE_URL}/user/details/${id}`, {
 			method: "GET",
 			credentials: "include",
@@ -500,7 +578,7 @@ export async function getEmployeeById(id: string) {
 
 export const getCompanyLocations = async (companyId: string) => {
 	try {
-		const token = localStorage.getItem("token"); // or sessionStorage, based on your app
+		const token = getCookie("token"); // or sessionStorage, based on your app
 
 		const res = await fetch(`${API_BASE_URL}/profile/${companyId}/locations`, {
 			headers: {
@@ -521,7 +599,7 @@ export const getCompanyLocations = async (companyId: string) => {
 
 export const approveLeaveRequest = async (leaveId: string) => {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 
 		const res = await fetch(`${API_BASE_URL}/leave/approve/${leaveId}`, {
 			method: "PUT",
@@ -543,7 +621,7 @@ export const approveLeaveRequest = async (leaveId: string) => {
 
 export const rejectLeaveRequest = async (leaveId: string) => {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 
 		const res = await fetch(`${API_BASE_URL}/leave/cancel/${leaveId}`, {
 			method: "DELETE",
@@ -565,7 +643,7 @@ export const rejectLeaveRequest = async (leaveId: string) => {
 
 export const getUserLeaves = async (userId: string) => {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 
 		const res = await fetch(`${API_BASE_URL}/leave/${userId}`, {
 			method: "GET",
@@ -592,7 +670,7 @@ export const createSupportTicket = async (
 	companyId: string
 ) => {
 	try {
-		const token = localStorage.getItem("token");
+		const token = getCookie("token");
 
 		const res = await fetch(
 			`${API_BASE_URL}/support-tickets/${userId}/${companyId}`,

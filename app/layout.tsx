@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ClientLayout from "./client-layout"; // Import the fixed client component
 import ReactQueryProvider from "utils/extras/ReactQueryProvider/page";
 import SocketProvider from "utils/helper/SocketProvider";
 import "react-toastify/dist/ReactToastify.css";
@@ -37,6 +36,8 @@ export default function RootLayout({
 	return (
 		<html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
 			<body>
+				{" "}
+				{/* ✅ wrap in client component */}
 				<ReactQueryProvider>
 					<SocketProvider />
 					{children}

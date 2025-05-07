@@ -1,5 +1,5 @@
 import { create } from "zustand";
-
+import Cookies from "js-cookie";
 interface UserState {
 	id: string;
 	companyId: string;
@@ -18,13 +18,16 @@ export const useUserStore = create<UserState>((set, get) => ({
 	companyName: "",
 
 	setUser: (user) => {
-		// ✅ Save to localStorage
-		localStorage.setItem("userInfo", JSON.stringify(user));
+		// ✅ Save to cookies instead of localStorage
+		Cookies.set("userInfo", JSON.stringify(user), { expires: 7, path: "" }); // Expires in 7 days
 		set(user);
 	},
 
 	getQueryParams: () => {
 		const { id, companyId, companyName } = get();
+		if (!id || !companyId || !companyName) {
+			return "?id=default&companyId=default&companyName=default";
+		}
 		return `?id=${id}&companyId=${companyId}&companyName=${encodeURIComponent(
 			companyName
 		)}`;

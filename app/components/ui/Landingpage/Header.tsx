@@ -16,15 +16,15 @@ export default function Header() {
 	];
 
 	return (
-		<header className="relative w-full h-12 px-4 md:px-8 py-3 flex justify-between items-center backdrop-blur-md bg-black/30 shadow-md sticky top-0 z-[100]">
+		<header className="relative w-full h-18 px-4 md:px-8 py-3 flex justify-between items-center backdrop-blur-md bg-black/30 shadow-md sticky top-0 z-[100]">
 			{/* Logo */}
 			<div className="h-full flex items-center">
 				<Image
 					src="/Logo.png"
 					alt="Logo"
-					width={300} // or adjust as needed
-					height={100}
-					className="h-32 w-auto object-contain" // increased height
+					width={120}
+					height={120}
+					className=" object-contain"
 				/>
 			</div>
 

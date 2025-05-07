@@ -25,7 +25,7 @@ import { useSearchParams } from "next/navigation";
 import EmployeeTable from "../../../app/common/employeeTable";
 import { Employee } from "utils/extras/types/types";
 import { useRouter } from "next/navigation";
-import router from "next/router";
+import Cookies from "js-cookie";
 import Image from "next/image";
 
 export function EmployeeDashboard() {
@@ -55,6 +55,8 @@ export function EmployeeDashboard() {
 		Absent: 0,
 		OnTime: 0,
 	});
+	const router = useRouter();
+
 
 	const handleExport = async (format: string) => {
 		if (!validCompanyId) {
@@ -315,7 +317,7 @@ function StatCard({
 			<h3 className="text-gray-600 text-sm mb-1">{title}</h3>
 			<div className="flex items-center justify-between">
 				<div className="text-3xl font-bold">{value}</div>
-				<Image src={image} alt="trend" className="h-10 w-10" />
+				<Image src={image} alt="trend" width={50} height={50} />
 			</div>
 		</div>
 	);

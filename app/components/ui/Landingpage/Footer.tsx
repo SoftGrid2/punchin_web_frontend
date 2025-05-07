@@ -1,31 +1,80 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Mail } from "lucide-react";
 
 export default function Footer() {
 	return (
-		<footer className="bg-[#030014] border-t border-gray-500  text-white py-12 px-6 md:px-16">
-			<div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
+		<footer className="bg-[#030014]  border-t border-gray-500 text-white py-12 p-4">
+			<div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between gap-12">
 				{/* Company Section */}
-				<div>
-					<h2 className="text-xl font-semibold mb-6">Company</h2>
-					<ul className="space-y-4">
+				<div className="flex-1">
+					<h2 className="text-xl font-semibold mb-4">Company</h2>
+					<p className="text-md text-justify max-w-md">
+						Zynotex Ventures is a dynamic technology company driving innovation,
+						delivering exceptional digital solutions, and empowering businesses
+						to thrive in today’s fast-evolving digital landscape.
+					</p>
+					<p className="mt-6 break-words">
+						<span className="font-semibold">Email: </span>
+						<a
+							href="mailto:zynotexventures@gmail.com?subject=We are interested in the product&body=Hello Zynotex Ventures team,%0D%0A%0D%0AI am interested in learning more about your product and would like to explore purchasing options.%0D%0A%0D%0APlease provide more details on pricing, features, and how we can proceed.%0D%0A%0D%0AThank you!"
+							className="hover:underline">
+							zynotexventures@gmail.com
+						</a>
+					</p>
+				</div>
+
+				{/* Help Section */}
+				<div className="flex-1 lg:ml-36">
+					<h2 className="text-xl font-semibold mb-4">Help</h2>
+					<ul className="space-y-3 ">
 						<li>
-							<Link href="#" className="hover:text-gray-300 transition-colors">
+							<Link href="/contact" className="hover:text-gray-300">
 								Contact Us
 							</Link>
 						</li>
 						<li>
-							<Link href="#" className="hover:text-gray-300 transition-colors">
-								About Us
+							<Link href="/work" className="hover:text-gray-300">
+								How it Works
+							</Link>
+						</li>
+						<li>
+							<Link href="/privacy" className="hover:text-gray-300">
+								Privacy and Policy
+							</Link>
+						</li>
+						<li>
+							<Link href="/terms" className="hover:text-gray-300">
+								Terms and Conditions
+							</Link>
+						</li>
+						<li>
+							<Link href="/refund" className="hover:text-gray-300">
+								Refund Policy
 							</Link>
 						</li>
 					</ul>
+				</div>
 
-					{/* Social Media Icons */}
-					<div className="flex space-x-6 mt-8">
+				{/* Subscribe Section */}
+				<div className="flex-1 ">
+					<h2 className="text-lg font-semibold mb-4">
+						Subscribe to our newsletter
+					</h2>
+					<div className="flex w-full ">
+						<input
+							className="flex-grow bg-[#09090b] text-[#f4f4f5] p-1 py-2 rounded-l-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-gray-700 transition"
+							type="email"
+							placeholder="Your email"
+						/>
+						<a
+							href="mailto:zynotexventures@gmail.com?subject=Newsletter Subscription&body=I would like to subscribe to the newsletter."
+							className="px-3 bg-indigo-700 py-2 rounded-r-lg border-y border-r border-white/10 hover:bg-indigo-800 transition whitespace-nowrap">
+							Send
+						</a>
+					</div>
+					<div className="flex space-x-4 mt-6">
+						{/* Facebook */}
 						<Link href="#" aria-label="Facebook">
-							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center  animate-in transition-all">
+							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
 									viewBox="0 0 320 512"
@@ -34,7 +83,10 @@ export default function Footer() {
 								</svg>
 							</div>
 						</Link>
-						<Link href="#" aria-label="Instagram">
+						{/* Instagram */}
+						<Link
+							href="https://www.instagram.com/softgrid_info_pvt_ltd?igsh=ZDRxMmR0Mzg3dXJv"
+							aria-label="Instagram">
 							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
@@ -44,7 +96,10 @@ export default function Footer() {
 								</svg>
 							</div>
 						</Link>
-						<Link href="#" aria-label="LinkedIn">
+						{/* LinkedIn */}
+						<Link
+							href="https://www.linkedin.com/company/softgrid-info-pvt-ltd/"
+							aria-label="LinkedIn">
 							<div className="bg-white rounded-full p-2 w-10 h-10 flex items-center justify-center">
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
@@ -55,65 +110,12 @@ export default function Footer() {
 							</div>
 						</Link>
 					</div>
-
-					{/* Copyright */}
-					<p className="text-sm mt-10">
-						© Softgrid Infotech pvt Ltd All right reserved.
-					</p>
 				</div>
+			</div>
 
-				{/* Help Section */}
-				<div>
-					<h2 className="text-xl font-semibold mb-6">Help</h2>
-					<ul className="space-y-4">
-						<li>
-							<Link href="#" className="hover:text-gray-300 transition-colors">
-								Privacy & Policy
-							</Link>
-						</li>
-						<li>
-							<Link href="#" className="hover:text-gray-300 transition-colors">
-								Terms of Services
-							</Link>
-						</li>
-						<li>
-							<Link href="#" className="hover:text-gray-300 transition-colors">
-								Refund Policy
-							</Link>
-						</li>
-					</ul>
-				</div>
-
-				{/* Subscribe Section */}
-				<div>
-					<h2 className="text-lg font-semibold mb-6">
-						Subscribe to our newsletter
-					</h2>
-					{/* Email Subscription Form */}
-					<div className="flex h-[34px] mt-4 text-[14px] text-white/60">
-						<input
-							className="input w-[200px] bg-[#09090b] text-[#f4f4f5] px-3 py-1 rounded-l-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-offset-2 focus:ring-offset-[#09090b] transition-all duration-150 ease-in-out"
-							name="text"
-							type="text"
-							placeholder="Email"
-						/>
-						<a
-							href="mailto:softgrid2@gmail.com?subject=Newsletter Subscription&body=I would like to subscribe to the newsletter."
-							className="text-[#f4f4f5] px-3 bg-indigo-700 py-1 rounded-r-lg border-y border-r border-r-white/10 border-y-white/10 hover:bg-indigo-800 transition-all duration-150 easy-in-out">
-							Send
-						</a>
-					</div>
-					{/* Google Play Badge */}
-					{/* <Link href="#" className="inline-block">
-    <Image
-      src="/placeholder.svg?height=80&width=240"
-      alt="Get it on Google Play"
-      width={240}
-      height={80}
-      className="rounded-lg"
-    />
-  </Link> */}
-				</div>
+			{/* Bottom copyright */}
+			<div className="mt-8 text-center">
+				<p className="text-sm">© Zynotex Ventures 2025. All rights reserved.</p>
 			</div>
 		</footer>
 	);

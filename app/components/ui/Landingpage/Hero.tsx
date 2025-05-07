@@ -1,20 +1,46 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { AuroraText } from "@/components/ui/magicui/aurora-text";
 
 const Hero = () => {
+	const [showIframe, setShowIframe] = useState(false);
+
+	useEffect(() => {
+		const timer = setTimeout(() => setShowIframe(true), 200); // slight delay
+		return () => clearTimeout(timer);
+	}, []);
+
 	return (
 		<div className="min-h-screen relative overflow-hidden">
-			{/* Responsive Iframe Wrapper */}
+			{/* Iframe Wrapper with smooth fade-in */}
 			<div className="absolute top-0 left-0 w-full h-full z-0 pointer-events-none select-none">
-				<iframe
-					src="https://my.spline.design/glowingplanetparticles-Mb5TV3svBD0MAaGEFQQyRqep/"
-					frameBorder="0"
-					className="w-full h-full object-cover"
-					allowFullScreen
-				/>
+				<AnimatePresence>
+					{!showIframe && (
+						<motion.div
+							initial={{ opacity: 0 }}
+							animate={{ opacity: 1 }}
+							exit={{ opacity: 0 }}
+							className="w-full h-full bg-gradient-to-br from-[#0f0f1a] to-[#1a1a2e] animate-pulse"
+						/>
+					)}
+				</AnimatePresence>
+
+				<AnimatePresence>
+					{showIframe && (
+						<motion.iframe
+							key="iframe"
+							initial={{ opacity: 0 }}
+							animate={{ opacity: 1 }}
+							transition={{ duration: 1 }}
+							src="https://my.spline.design/glowingplanetparticles-Mb5TV3svBD0MAaGEFQQyRqep/"
+							frameBorder="0"
+							className="w-full h-full object-cover"
+							allowFullScreen
+						/>
+					)}
+				</AnimatePresence>
 			</div>
 
 			{/* Bottom mask or overlay */}

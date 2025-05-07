@@ -27,7 +27,17 @@ export default function Body() {
 				whileInView={{ opacity: 1, y: 0 }}
 				viewport={{ once: true }}
 				transition={{ duration: 0.8, ease: "easeOut" }}>
-				<SafariDemo />
+				<div className="w-full">
+					<video
+						className="w-full max-w-[1000px] mx-auto h-auto rounded-lg shadow-lg object-cover"
+						src="/p.mp4"
+						autoPlay
+						loop
+						controls
+						muted
+						playsInline
+					/>
+				</div>
 			</motion.div>
 
 			<motion.h1

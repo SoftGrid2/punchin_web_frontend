@@ -153,16 +153,7 @@ export function Safari({
 						width="1200"
 						height="700"
 						preserveAspectRatio="xMidYMid slice"
-						clipPath="url(#roundedBottom)">
-						<video
-							className="size-full overflow-hidden object-cover"
-							src={videoSrc}
-							autoPlay
-							loop
-							muted
-							playsInline
-						/>
-					</foreignObject>
+						clipPath="url(#roundedBottom)"></foreignObject>
 				)}
 			</g>
 			<defs>

@@ -218,7 +218,8 @@ const EmployeeTable = ({
 														<Image
 															src={record.profileImage}
 															alt={record.name}
-															className="h-full w-full object-cover"
+															width={20}
+															height={20}
 														/>
 													) : (
 														<AvatarFallback>

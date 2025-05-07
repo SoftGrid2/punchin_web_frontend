@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useUserStore } from "../store/useAuthStore"; // ✅ Zustand store
-import { login } from "../api"; // ✅ API function
+import { useUserStore } from "../store/useAuthStore";
+import { login } from "../api";
+import Cookies from "js-cookie";
 
 interface LoginParams {
 	email: string;
@@ -17,27 +18,36 @@ export function useLoginMutation() {
 		mutationFn: async ({ email, password }: LoginParams) => {
 			const response = await login("POST", "", { email, password });
 
+			// Handle invalid login or response without token
 			if (!response || !response.token) {
+				console.error("Login failed:", response); // Log error for debugging
 				throw new Error("Invalid credentials");
 			}
 
 			return response;
 		},
 		onSuccess: (data) => {
-			const { id, companyId, companyName } = data.user;
+			const { id, companyId, companyName, hasCompanyProfile } = data.user;
 
-			localStorage.setItem("token", data.token);
+			Cookies.set("token", data.token, {
+				expires: 7,
+				path: "/",
+			});
+
 			setUser({ id, companyId, companyName });
 
-			localStorage.setItem(
-				"user",
-				JSON.stringify({ id, companyId, companyName })
-			);
+			Cookies.set("user", JSON.stringify({ id, companyId, companyName }), {
+				expires: 7,
+				path: "/",
+			});
 
 			const queryParams = getQueryParams();
 
-			// 🚀 Always redirect to /company-registration
-			router.push(`/company-registration${queryParams}`);
+			if (hasCompanyProfile) {
+				router.push(`/dashboard${queryParams}`);
+			} else {
+				router.push(`/company-registration${queryParams}`);
+			}
 		},
 	});
 }

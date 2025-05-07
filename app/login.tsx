@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useLoginMutation } from "utils/helper/useLoginMutation";
@@ -107,7 +106,9 @@ export default function Login() {
 
 					{/* Forgot Password */}
 					<div className="flex justify-end">
-						<Link href="#" className="text-indigo-600 hover:underline text-sm">
+						<Link
+							href="/forget-password"
+							className="text-indigo-600 hover:underline text-sm">
 							Forgot Password?
 						</Link>
 					</div>

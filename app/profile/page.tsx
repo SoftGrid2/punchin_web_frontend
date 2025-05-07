@@ -1,4 +1,5 @@
-// app/profile/page.tsx
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Profile from "../profile";
 import ProfileSkeleton from "@/components/ui/skeleton/ProfileSkeleton";
@@ -9,9 +10,16 @@ export const metadata = {
 	description: "View and edit your employee profile details.",
 };
 
-export const dynamic = "force-dynamic"; // Required for useSearchParams
+export const dynamic = "force-dynamic";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+	const cookieStore = await cookies();
+	const token = cookieStore.get("token");
+
+	if (!token) {
+		redirect("/not-found");
+	}
+
 	return (
 		<ClientLayout pathname="/profile">
 			<Suspense fallback={<ProfileSkeleton />}>
