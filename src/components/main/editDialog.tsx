@@ -69,8 +69,18 @@ export default function EditAdminDialog({
 		}
 	};
 
-	function handleImageUpload(event: ChangeEvent<HTMLInputElement>): void {
-		throw new Error("Function not implemented.");
+	function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
+		const file = event.target.files?.[0];
+		if (file) {
+			const reader = new FileReader();
+			reader.onloadend = () => {
+				setFormData((prev) => ({
+					...prev,
+					profileImage: reader.result as string,
+				}));
+			};
+			reader.readAsDataURL(file);
+		}
 	}
 
 	return (
@@ -102,7 +112,9 @@ export default function EditAdminDialog({
 								<Image
 									src={formData.profileImage}
 									alt="Profile"
-									className="w-16 h-16 rounded-full object-cover border"
+									width={64}
+									height={64}
+									className="rounded-full object-cover border"
 								/>
 							)}
 							<input
