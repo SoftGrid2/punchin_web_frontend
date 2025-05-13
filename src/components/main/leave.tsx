@@ -19,11 +19,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbLink,
 } from "@/components/ui/utilitycomponents/breadcrumb";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "@/components/ui/utilitycomponents/popover";
+import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import StatsGrid from "../../../app/common/statCards";
 import Image from "next/image";
 
@@ -57,7 +53,7 @@ export function Leave() {
 
 	const handleExport = async (format: string) => {
 		if (!validCompanyId) {
-			console.warn("⚠️ No companyId found in URL, skipping export.");
+			console.warn("⚠️ No companyId found in Cookie, skipping export.");
 			return;
 		}
 
@@ -162,17 +158,22 @@ export function Leave() {
 	const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
 
 	// Define dailyAttendance as an empty array initially
-	const searchParams = useSearchParams();
-	const companyId = searchParams.get("companyId");
-	const userId = searchParams.get("id");
+	const [companyId, setCompanyId] = useState<string | null>(null);
+	const [userId, setUserId] = useState<string | null>(null);
 
-	const [isNotificationOpen, setNotificationOpen] = useState(false);
+	useEffect(() => {
+		const user = getUserFromCookie();
+		if (user) {
+			setCompanyId(user.companyId);
+			setUserId(user.id);
+		}
+	}, []);
 
 	const validCompanyId = companyId as string;
 
 	useEffect(() => {
 		if (!validCompanyId) {
-			console.warn("⚠️ No companyId found in URL, skipping API call.");
+			console.warn("⚠️ No companyId found in Cookie, skipping API call.");
 			return;
 		}
 

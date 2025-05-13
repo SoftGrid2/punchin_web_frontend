@@ -132,25 +132,26 @@ const EmployeeTable = ({
 				<EmployeeTableSkeleton />
 			) : (
 				<div className="space-y-4">
-					<div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-						<div className="relative sm:w-80">
+					<div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 w-full">
+						{/* Search Input */}
+						<div className="relative w-full lg:w-[450px] xl:w-[800px]">
 							<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
 							<Input
 								placeholder="Search by Name, Role..."
-								className={`pl-9 bg-white transition-all duration-300 ${
-									showNotification ? "w-[650px]" : "w-[800px]"
-								}`}
+								className="pl-9 bg-white w-full transition-all duration-300"
 								value={searchTerm}
 								onChange={(e) => setSearchTerm(e.target.value)}
 							/>
 						</div>
 
-						<div className="flex gap-4 w-full sm:w-auto">
+						{/* Right Side Controls */}
+						<div className="flex flex-wrap lg:flex-nowrap gap-2 items-center w-full lg:w-auto">
+							{/* Department Select */}
 							<Select onValueChange={(value) => setSelectedDepartment(value)}>
 								<SelectTrigger className="w-full sm:w-[180px] bg-white">
 									<SelectValue placeholder="All Department" />
 								</SelectTrigger>
-								<SelectContent className="bg-white">
+								<SelectContent className="bg-white w-46">
 									<SelectItem value="all">All Department</SelectItem>
 									{departments.map((dept) => (
 										<SelectItem key={dept} value={dept.toLowerCase()}>
@@ -159,11 +160,15 @@ const EmployeeTable = ({
 									))}
 								</SelectContent>
 							</Select>
+
+							{/* Add Button or Drawer */}
 							<DrawerDemo />
+
+							{/* Send Notification Button */}
 							{showNotification && (
 								<Button
 									variant="outline"
-									className="flex items-center gap-2 h-10  bg-red-500 border border-gray-300 rounded-md hover:bg-red-600 transition"
+									className="flex items-center gap-2 h-10 bg-red-500 border border-gray-300 rounded-md hover:bg-red-600 transition"
 									onClick={() => setNotificationOpen(true)}>
 									<Bell className="h-5 w-5 text-white" />
 									<span className="text-sm font-medium text-white">
@@ -172,6 +177,7 @@ const EmployeeTable = ({
 								</Button>
 							)}
 
+							{/* Notification Dialog */}
 							{companyId && (
 								<NotificationDialog
 									open={isNotificationOpen}

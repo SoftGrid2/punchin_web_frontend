@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Card } from "@/components/main/card";
 import { Button } from "@/components/ui/utilitycomponents/button";
 import { Separator } from "../src/components/main/seperator";
+import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -20,12 +21,17 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import ProfileSkeleton from "@/components/ui/skeleton/ProfileSkeleton";
 
-
-
 export default function Profile() {
-	const searchParams = useSearchParams();
-	const companyId = searchParams.get("companyId");
-	const userId = searchParams.get("id");
+	const [companyId, setCompanyId] = useState<string | null>(null);
+	const [userId, setUserId] = useState<string | null>(null);
+
+	useEffect(() => {
+		const user = getUserFromCookie();
+		if (user) {
+			setCompanyId(user.companyId);
+			setUserId(user.id);
+		}
+	}, []);
 	const [personalDialogOpen, setPersonalDialogOpen] = useState(false);
 	const [companyDialogOpen, setCompanyDialogOpen] = useState(false);
 	const [adminData, setAdminData] = useState<
@@ -108,34 +114,8 @@ export default function Profile() {
 		fetchCompanyProfile();
 	}, [companyId]);
 
-	const companyInfo = data?.companyInfo || {
-		name: "SoftGrid Info Pvt Ltd",
-		address: "Kharadi Bypass, Pune, Maharashtra, INDIA",
-		url: "www.softgridinfopvtltd.in",
-		branch: "Head Office",
-		phone: "N/A",
-		email: "N/A",
-	};
+	const companyInfo = data?.companyInfo;
 	const adminDataList = data?.admins || [];
-
-	const user = {
-		firstName: "John",
-		lastName: "Doe",
-		email: "john.doe@example.com",
-		phone: "1234567890",
-		address: "123 Main Street, City, Country",
-		profileImage: "/default-profile.jpg",
-	};
-
-	const personalInfo = {
-		name: `${user.firstName} ${user.lastName}`,
-		email: user.email,
-		phoneNo: user.phone,
-		address: user.address || "",
-		profileImage: user.profileImage || "",
-	};
-	const token =
-		typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
 	// Conditionally render the skeleton or the actual content
 	if (isLoading) {
@@ -194,7 +174,7 @@ export default function Profile() {
 							<h3 className="text-xl font-semibold">
 								{adminDataList[0]?.name || "Admin Name"}
 							</h3>
-							<p className="text-muted-foreground">{companyInfo.name}</p>
+							<p className="text-muted-foreground">{companyInfo?.name}</p>
 						</div>
 					</div>
 				</Card>
@@ -205,12 +185,12 @@ export default function Profile() {
 						<h3 className="text-xl font-semibold text-indigo-600">
 							Basic Information
 						</h3>
-						<Button
+						{/* <Button
 							className="bg-orange-500 hover:bg-orange-600"
 							onClick={() => setPersonalDialogOpen(true)}>
 							<Edit className="mr-2 h-4 w-4" />
 							Edit
-						</Button>
+						</Button> */}
 					</div>
 					<Separator />
 					<div className="w-full flex flex-wrap justify-between p-6">
@@ -257,64 +237,114 @@ export default function Profile() {
 						<h3 className="text-xl font-semibold text-indigo-600">
 							Company Information
 						</h3>
-						<Button
+						{/* <Button
 							className="bg-orange-500 hover:bg-orange-600"
 							onClick={() => setCompanyDialogOpen(true)}>
 							<Edit className="mr-2 h-4 w-4" />
 							Edit
-						</Button>
+						</Button> */}
 					</div>
 					<Separator />
 					<div className="w-full flex flex-wrap justify-between p-6">
 						<div className="w-full sm:w-1/3 mb-4">
 							<p className="text-sm text-muted-foreground mb-1">Company Name</p>
-							<p className="font-medium">{companyInfo.name}</p>
+							<p className="font-medium">{companyInfo?.name}</p>
 						</div>
 						<div className="w-full sm:w-1/3 mb-4">
 							<p className="text-sm text-muted-foreground mb-1">
 								Company Address
 							</p>
-							<p className="font-medium">{companyInfo.address}</p>
+							<p className="font-medium">{companyInfo?.address}</p>
 						</div>
 						<div className="w-full sm:w-1/3 mb-4">
 							<p className="text-sm text-muted-foreground mb-1">Company URL</p>
-							<p className="font-medium">{companyInfo.url}</p>
+							<p className="font-medium">{companyInfo?.url}</p>
 						</div>
 						<div className="w-full sm:w-1/3 mb-4">
 							<p className="text-sm text-muted-foreground mb-1">
 								Company Branch
 							</p>
-							<p className="font-medium">{companyInfo.branch}</p>
+							<p className="font-medium">{companyInfo?.branch}</p>
 						</div>
 						<div className="w-full sm:w-1/3 mb-4">
 							<p className="text-sm text-muted-foreground mb-1">Phone</p>
-							<p className="font-medium">{companyInfo.phone}</p>
+							<p className="font-medium">{companyInfo?.phone}</p>
 						</div>
 						<div className="w-full sm:w-1/3 mb-4">
 							<p className="text-sm text-muted-foreground mb-1">Email</p>
-							<p className="font-medium">{companyInfo.email}</p>
+							<p className="font-medium">{companyInfo?.email}</p>
 						</div>
 					</div>
 				</Card>
 			</div>
 
 			{/* Personal Information Edit Dialog */}
-			<EditPersonalDialog
+			{/* <EditPersonalDialog
 				open={personalDialogOpen}
 				onClose={() => setPersonalDialogOpen(false)}
-				initialData={personalInfo}
-				companyId={companyId || ""}
+				initialData={{
+					profileImage: adminDataList[0]?.profileImage || "",
+					name: adminDataList[0]?.name || "",
+					email: adminDataList[0]?.email || "",
+					phoneNo: adminDataList[0]?.phoneNo || "",
+					address: adminDataList[0]?.address || "",
+				}}
 				adminId={adminId}
-				token={token || ""}
-			/>
+				onUpdate={(updatedAdmin) => {
+					setData((prev) =>
+						prev
+							? {
+									...prev,
+									admins: [
+										{
+											...prev.admins[0],
+											...updatedAdmin,
+										},
+									],
+							  }
+							: null
+					);
+					if (updatedAdmin) {
+						localStorage.setItem("adminData", JSON.stringify(updatedAdmin));
+						console.log("✅ Updated Admin Data:", updatedAdmin);
+					}
+
+					return updatedAdmin;
+				}}
+			/> */}
 
 			{/* Company Information Edit Dialog */}
-			<EditCompanyDialog
+			{/* <EditCompanyDialog
 				open={companyDialogOpen}
 				onClose={() => setCompanyDialogOpen(false)}
-				initialData={companyInfo}
-			/>
+				initialData={{
+					name: companyInfo?.name || "",
+					address: companyInfo?.address || "",
+					url: companyInfo?.url || "",
+					branch: companyInfo?.branch || "",
+					phone: companyInfo?.phone || "",
+					email: companyInfo?.email || "",
+				}}
+				onUpdated={(updatedData) => {
+					setData((prev) =>
+						prev
+							? {
+									...prev,
+									companyInfo: {
+										...prev.companyInfo,
+										...updatedData,
+									},
+							  }
+							: null
+					);
+					if (updatedData) {
+						localStorage.setItem("adminData", JSON.stringify(updatedData));
+						console.log("✅ Updated Admin Data:", updatedData);
+					}
+
+					return updatedData;
+				}}
+			/> */}
 		</div>
 	);
 }
-

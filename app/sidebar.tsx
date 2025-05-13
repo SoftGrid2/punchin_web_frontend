@@ -87,6 +87,7 @@ export function Sidebar() {
 						branch: data.branch || "N/A",
 						phone: data.phone || "N/A",
 						email: data.email || "N/A",
+						
 					});
 					setAdmins(data.admins || []);
 				} else {

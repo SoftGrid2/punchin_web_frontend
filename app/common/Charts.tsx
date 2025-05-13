@@ -100,14 +100,17 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 			{isLoading ? (
 				<ChartsGridSkeleton />
 			) : (
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
 					{/* Attendance Pie Chart */}
-					<Card className="flex-1">
-						<CardHeader className="flex justify-between">
-							<CardTitle className="text-lg">Today's Attendance</CardTitle>
+					<Card className="w-full h-[420px] flex-1">
+						<CardHeader className="flex justify-between p-4 sm:p-6">
+							<CardTitle className="text-base sm:text-lg">
+								Today's Attendance
+							</CardTitle>
 						</CardHeader>
-						<CardContent className="flex justify-center items-center">
-							<div className="relative flex items-center justify-center -ml-14">
+
+						<CardContent className="flex justify-center items-center p-4 sm:p-6 pt-0">
+							<div className="relative flex items-center justify-center sm:-ml-14 w-full max-w-xs sm:max-w-sm">
 								{/* Pie Chart */}
 								<AttendancePieChart
 									fullDay={attendanceStats?.FullDay ?? 0}
@@ -119,13 +122,12 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 								/>
 
 								{/* White Circle Overlay */}
-								<div className="absolute flex items-center justify-center h-12 w-12 rounded-full bg-white shadow-lg"></div>
 							</div>
 						</CardContent>
 
 						{/* Legend */}
-						<CardFooter className="flex justify-end -mt-24">
-							<div className="text-xs flex flex-col items-end space-y-2">
+						<CardFooter className="flex justify-center sm:justify-end mt-4 sm:mt-0 p-4 sm:p-6 pt-0">
+							<div className="text-xs -mt-72 sm:flex-col items-center sm:items-end gap-2 sm:space-y-2">
 								{[
 									{
 										label: "Full Day",
@@ -167,58 +169,12 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 						</CardFooter>
 					</Card>
 
-					{/* Requests Card */}
-					<Card className="flex-1">
-						<CardHeader className="pb-2">
-							<CardTitle className="text-lg">Requests</CardTitle>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							{companyRequests.length > 0 ? (
-								companyRequests
-									.slice(0, 5) // 👈 LIMIT TO 5
-									.map((item, index) => (
-										<div key={index} className="flex items-start gap-3">
-											<div
-												className={`h-2 w-2 rounded-full text-white flex items-center mt-3 justify-center text-xs ${
-													item.leaveReason === "Casual Leave"
-														? "bg-indigo-600"
-														: item.leaveReason === "Emergency Leave"
-														? "bg-orange-400"
-														: "bg-gray-500"
-												}`}></div>
-
-											<div className="flex-1">
-												<div className="flex items-center justify-between">
-													<h4 className="text-md">{item.leaveReason}</h4>
-													<Badge
-														className={`${
-															item.leaveReason === "Casual Leave"
-																? "bg-indigo-600"
-																: item.leaveReason === "Emergency Leave"
-																? "bg-orange-400"
-																: "bg-gray-500"
-														} w-8 h-8 flex items-center rounded-full justify-center text-white text-sm`}>
-														{item.totalDays}
-													</Badge>
-												</div>
-												<p className="text-sm -mx-5 text-gray-500">
-													{item.appliedDateRange}
-												</p>
-											</div>
-										</div>
-									))
-							) : (
-								<p className="text-gray-500 text-sm">
-									No leave requests found.
-								</p>
-							)}
-						</CardContent>
-					</Card>
-
 					{/* Leave Applications */}
-					<Card className="flex-1 h-full">
-						<CardHeader className="pb-2 flex flex-row items-center justify-between">
-							<CardTitle className="text-lg">Leave Application</CardTitle>
+					<Card className="w-full flex-1 h-full">
+						<CardHeader className="pb-2 px-4 sm:px-6 lg:px-8 flex flex-row items-center justify-between">
+							<CardTitle className="text-base sm:text-lg lg:text-xl">
+								Leave Application
+							</CardTitle>
 
 							{leaveRecords.length > 5 && (
 								<Dialog>
@@ -237,7 +193,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 											{leaveRecords.map((item, index) => (
 												<div
 													key={index}
-													className="flex items-center justify-between"
+													className="flex items-center justify-between flex-wrap lg:flex-nowrap"
 													onClick={() => handleLeaveClick(item)}>
 													<div className="flex items-center gap-3">
 														<Avatar>
@@ -246,8 +202,10 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 															</AvatarFallback>
 														</Avatar>
 														<div>
-															<h4 className="font-medium">{item.name}</h4>
-															<p className="text-sm text-gray-500">
+															<h4 className="font-medium text-sm sm:text-base truncate">
+																{item.name}
+															</h4>
+															<p className="text-xs sm:text-sm lg:text-xs text-gray-500">
 																{new Date().toLocaleDateString("en-US", {
 																	weekday: "short",
 																	year: "numeric",
@@ -277,20 +235,22 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 							)}
 						</CardHeader>
 
-						<CardContent className="space-y-3">
+						<CardContent className="space-y-3 px-4 sm:px-6 lg:px-8">
 							{leaveRecords.length > 0 ? (
 								leaveRecords.slice(0, 5).map((item, index) => (
 									<div
 										key={index}
-										className="flex items-center justify-between"
+										className="flex items-center justify-between flex-wrap lg:flex-nowrap"
 										onClick={() => handleLeaveClick(item)}>
 										<div className="flex items-center gap-3">
 											<Avatar>
 												<AvatarFallback>{item.name.charAt(0)}</AvatarFallback>
 											</Avatar>
 											<div>
-												<h4 className="font-medium">{item.name}</h4>
-												<p className="text-sm text-gray-500">
+												<h4 className="font-medium text-sm sm:text-base truncate">
+													{item.name}
+												</h4>
+												<p className="text-xs sm:text-sm lg:text-xs text-gray-500">
 													{new Date().toLocaleDateString("en-US", {
 														weekday: "short",
 														year: "numeric",
@@ -317,6 +277,57 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 							) : (
 								<p className="text-center text-gray-500">
 									No leave applications found.
+								</p>
+							)}
+						</CardContent>
+					</Card>
+
+					{/* Requests Card */}
+					<Card className="w-full lg:col-span-2 xl:col-span-1 flex-1 h-full">
+						<CardHeader className="pb-2 px-4 sm:px-6">
+							<CardTitle className="text-base sm:text-lg">Requests</CardTitle>
+						</CardHeader>
+
+						<CardContent className="space-y-4 px-4 sm:px-6">
+							{companyRequests.length > 0 ? (
+								companyRequests.slice(0, 5).map((item, index) => (
+									<div
+										key={index}
+										className="flex items-start gap-3 flex-wrap sm:flex-nowrap">
+										<div
+											className={`h-2 w-2 rounded-full text-white flex items-center mt-1.5 justify-center text-xs ${
+												item.leaveReason === "Casual Leave"
+													? "bg-indigo-600"
+													: item.leaveReason === "Emergency Leave"
+													? "bg-orange-400"
+													: "bg-gray-500"
+											}`}></div>
+
+										<div className="flex-1 min-w-0">
+											<div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+												<h4 className="text-sm sm:text-md font-medium truncate">
+													{item.leaveReason}
+												</h4>
+												<Badge
+													className={`${
+														item.leaveReason === "Casual Leave"
+															? "bg-indigo-600"
+															: item.leaveReason === "Emergency Leave"
+															? "bg-orange-400"
+															: "bg-gray-500"
+													} w-8 h-8 flex items-center rounded-full justify-center text-white text-xs sm:text-sm`}>
+													{item.totalDays}
+												</Badge>
+											</div>
+											<p className="text-xs sm:text-sm text-gray-500 truncate">
+												{item.appliedDateRange}
+											</p>
+										</div>
+									</div>
+								))
+							) : (
+								<p className="text-gray-500 text-sm">
+									No leave requests found.
 								</p>
 							)}
 						</CardContent>

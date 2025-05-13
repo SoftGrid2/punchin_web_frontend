@@ -1,10 +1,9 @@
-// app/client-layout.tsx
 "use client";
 import { useSession } from "next-auth/react";
 import { Sidebar } from "./sidebar";
 import { ToastContainer } from "react-toastify";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 
 export default function ClientLayout({
 	children,
@@ -15,7 +14,17 @@ export default function ClientLayout({
 }) {
 	const router = useRouter();
 
-	// Check session status, and redirect to /not-found if not authenticated
+	const [isMobile, setIsMobile] = useState(false);
+
+	useEffect(() => {
+		const handleResize = () => {
+			setIsMobile(window.innerWidth < 1024); // md breakpoint
+		};
+
+		handleResize();
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	const showSidebar = ![
 		"/login",
@@ -24,6 +33,25 @@ export default function ClientLayout({
 		"/work",
 		"/contact",
 	].includes(pathname);
+
+	const mobileRestrictedRoutes = [
+		"/dashboard",
+		"/leave",
+		"/attendance",
+		"/employee",
+		"/profile",
+	];
+
+	if (isMobile && mobileRestrictedRoutes.includes(pathname)) {
+		return (
+			<div className="flex items-center justify-center h-screen text-center px-4">
+				<p className="text-lg font-semibold text-gray-700">
+					This page is not available on mobile and tablet devices. Please use a
+					desktop to access it.
+				</p>
+			</div>
+		);
+	}
 
 	return (
 		<div className="flex h-screen">

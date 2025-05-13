@@ -17,15 +17,11 @@ import {
 	UploadCloud,
 	Building2,
 	MapIcon,
+	ChevronDown,
 } from "lucide-react";
 
 import { Button } from "./button";
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerTrigger,
-} from "./drawer";
+import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "./drawer";
 import { Input } from "./input";
 import { createUser, getCompanyLocations } from "../../../utils/api";
 import {
@@ -38,6 +34,7 @@ import {
 import { useUserStore } from "utils/store/useAuthStore";
 import { useEffect } from "react";
 import Image from "next/image";
+import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 
 interface DrawerDemoProps {
 	locations?: string[];
@@ -64,15 +61,13 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		profileImage: null as File | null,
 		documents: [] as File[],
 	});
-
+	const [companyName, setCompanyName] = React.useState<string | undefined>(undefined);
 	const companyId = useUserStore((state) => state.companyId);
 	useEffect(() => {
-		const stored = localStorage.getItem("userInfo");
-		if (stored) {
-			const user = JSON.parse(stored);
-			if (user.companyId) {
-				useUserStore.getState().setUser(user);
-			}
+		const user = getUserFromCookie();
+		if (user && user.companyId) {
+			useUserStore.getState().setUser(user);
+			setCompanyName(user.companyName);
 		}
 	}, []);
 
@@ -138,6 +133,12 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		const formattedValue = type === "time" ? value.slice(0, 5) : value;
 		setFormData((prev) => ({ ...prev, [name]: formattedValue }));
 	};
+
+	const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
+		const hour = String(Math.floor(i / 4)).padStart(2, "0");
+		const minute = String((i % 4) * 15).padStart(2, "0");
+		return `${hour}:${minute}`;
+	});
 
 	// Handle File Upload
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -320,9 +321,9 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 							<Input
 								name="companyName"
 								placeholder="Enter Company Name"
-								value={formData.companyName}
-								onChange={handleChange}
+								value={companyName}
 								className="focus-within:ring-2 focus-within:ring-indigo-500"
+								disabled
 							/>
 						</div>
 						{/* Department */}
@@ -340,38 +341,57 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 						</div>
 						{/* Working Hours */}
 						<div className="flex flex-col sm:flex-row gap-6">
-							<div className="flex-1">
+							{/* Start Time */}
+							<div className="flex-1 relative">
 								<label className="block text-sm font-medium text-gray-700 mb-1">
 									Start Time
 								</label>
-								<div className="w-full flex items-center justify-between border border-gray-300 rounded-lg p-2">
-									<input
-										name="startTime"
-										type="time"
+								<div className="relative">
+									<select
 										value={formData.startTime}
-										onChange={handleChange}
-										className="w-full bg-transparent outline-none text-gray-700 [&::-webkit-calendar-picker-indicator]:hidden focus-within:ring-2 focus-within:ring-indigo-500"
-									/>
-									<Clock className="h-5 w-5 text-gray-600" />
+										onChange={(e) =>
+											setFormData({ ...formData, startTime: e.target.value })
+										}
+										className="appearance-none w-full border border-gray-300 rounded-lg px-2 pr-10 py-2 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+										{timeOptions.map((time) => (
+											<option key={time} value={time}>
+												{time}
+											</option>
+										))}
+									</select>
+									{/* Custom dropdown arrow */}
+									<span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm pointer-events-none">
+										<ChevronDown className="h-4 w-4" />
+									</span>
 								</div>
 							</div>
 
-							<div className="flex-1">
+							{/* End Time */}
+							<div className="flex-1 relative">
 								<label className="block text-sm font-medium text-gray-700 mb-1">
 									End Time
 								</label>
-								<div className="w-full flex items-center justify-between border border-gray-300 rounded-lg p-2 focus-within:ring-2 focus-within:ring-indigo-500">
-									<input
-										name="endTime"
-										type="time"
+								<div className="relative">
+									<select
 										value={formData.endTime}
-										onChange={handleChange}
-										className="w-full bg-transparent outline-none text-gray-700 [&::-webkit-calendar-picker-indicator]:hidden focus-within:ring-2 focus-within:ring-indigo-500"
-									/>
-									<Clock className="h-5 w-5 text-gray-600" />
+										onChange={(e) =>
+											setFormData({ ...formData, endTime: e.target.value })
+										}
+										className="appearance-none w-full border border-gray-300 rounded-lg px-2 pr-10 py-2 text-gray-700 bg-white  focus:outline-none focus:ring-2 focus:ring-indigo-500">
+										{timeOptions.map((time) => (
+											<option key={time} value={time}>
+												{time}
+											</option>
+										))}
+									</select>
+									{/* Custom dropdown arrow */}
+									<span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm pointer-events-none">
+										<ChevronDown className="h-4 w-4" />
+									</span>
 								</div>
 							</div>
 						</div>
+
 						{/* Number of Leaves */}
 						<div className="space-y-2">
 							<label className="flex items-center gap-2 font-medium">

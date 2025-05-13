@@ -2,12 +2,12 @@ import Link from "next/link";
 
 export default function Footer() {
 	return (
-		<footer className="bg-[#030014]  border-t border-gray-500 text-white py-12 p-4">
-			<div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between gap-12">
+		<footer className="bg-[#030014] border-t border-gray-500 text-white py-12 px-4 sm:px-8">
+			<div className="w-full mx-auto flex flex-col lg:flex-row lg:justify-between gap-12 items-center text-center sm:text-left">
 				{/* Company Section */}
-				<div className="flex-1">
+				<div className="flex-1 sm:items-start sm:text-left text-center">
 					<h2 className="text-xl font-semibold mb-4">Company</h2>
-					<p className="text-md text-justify max-w-md">
+					<p className="text-md max-w-md mx-auto sm:mx-0">
 						Zynotex Ventures is a dynamic technology company driving innovation,
 						delivering exceptional digital solutions, and empowering businesses
 						to thrive in today’s fast-evolving digital landscape.
@@ -23,9 +23,9 @@ export default function Footer() {
 				</div>
 
 				{/* Help Section */}
-				<div className="flex-1 lg:ml-36">
+				<div className="flex-1 sm:items-start sm:text-left text-center lg:ml-36">
 					<h2 className="text-xl font-semibold mb-4">Help</h2>
-					<ul className="space-y-3 ">
+					<ul className="space-y-3">
 						<li>
 							<Link href="/contact" className="hover:text-gray-300">
 								Contact Us
@@ -55,23 +55,26 @@ export default function Footer() {
 				</div>
 
 				{/* Subscribe Section */}
-				<div className="flex-1 ">
+				<div className="flex-1 sm:items-start sm:text-left text-center">
 					<h2 className="text-lg font-semibold mb-4">
 						Subscribe to our newsletter
 					</h2>
-					<div className="flex w-full ">
+					<div className="flex  sm:flex-col w-full sm:w-[90%] md:w-[70%] mx-auto sm:mx-0">
 						<input
-							className="flex-grow bg-[#09090b] text-[#f4f4f5] p-1 py-2 rounded-l-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-gray-700 transition"
+							className="flex-grow bg-[#09090b] text-[#f4f4f5] sm:pl-4 py-2 rounded-tl-md rounded-bl-md  sm:rounded-l-lg sm:rounded-t-none border border-white/10 focus:outline-none  transition"
 							type="email"
 							placeholder="Your email"
 						/>
 						<a
 							href="mailto:zynotexventures@gmail.com?subject=Newsletter Subscription&body=I would like to subscribe to the newsletter."
-							className="px-3 bg-indigo-700 py-2 rounded-r-lg border-y border-r border-white/10 hover:bg-indigo-800 transition whitespace-nowrap">
+							className="px-3 bg-indigo-700 py-2 rounded-br-md rounded-tr-md sm:rounded-b-none border-t-0 sm:border-t border border-white/10 hover:bg-indigo-800 transition whitespace-nowrap text-center">
 							Send
 						</a>
 					</div>
-					<div className="flex space-x-4 mt-6">
+					<p className="mt-4 w-64 text-sm">
+						Follow us on social media for the latest updates and news.
+					</p>
+					<div className="flex justify-center sm:justify-start space-x-4 mt-2">
 						{/* Facebook */}
 						<Link
 							href="https://www.facebook.com/profile.php?id=61575959492173"
@@ -122,3 +125,4 @@ export default function Footer() {
 		</footer>
 	);
 }
+

@@ -489,12 +489,13 @@ export interface UpdateCompanyProfileData {
 	phone?: string;
 	email?: string;
 	branch?: string;
+	address?: string;
 	admins?: AdminUpdate[];
 }
 
 export const updateCompanyProfile = async (
 	companyId: string,
-	data: UpdateCompanyProfileData,
+	data: FormData,
 	token: string
 ): Promise<any> => {
 	try {

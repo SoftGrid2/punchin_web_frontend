@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { PieChart } from "@mui/x-charts/PieChart";
 import { useState } from "react";
 
 interface AttendancePieChartProps {
@@ -19,13 +19,9 @@ function AttendancePieChart({
 	inactiveUsers,
 }: AttendancePieChartProps) {
 	const total = fullDay + earlyLeave + lateIn + absent + onTime + inactiveUsers;
-	const [hoveredSegment, setHoveredSegment] = useState<string | null>(null);
 
-	// Function to get percentage
-	const getPercentage = (count: number) =>
-		total > 0 ? (count / total) * 100 : 0;
-
-	const segments = [
+	// Data for the pie chart
+	const pieData = [
 		{ label: "Full Day", value: fullDay, color: "#4f46e5" },
 		{ label: "Early Leave", value: earlyLeave, color: "#6b7280" },
 		{ label: "Late In", value: lateIn, color: "#fb923c" },
@@ -34,63 +30,34 @@ function AttendancePieChart({
 		{ label: "Inactive Users", value: inactiveUsers, color: "#D8B4FE" },
 	];
 
-	// Start offset at 25 (to fill clockwise)
-	let cumulativeOffset = 25;
+	const series = [
+		{
+			data: pieData.map((item) => ({
+				value: item.value,
+
+				color: item.color,
+			})),
+			innerRadius: 0,
+			outerRadius: 100,
+			paddingAngle: 5,
+			cornerRadius: 5,
+			startAngle: -45,
+			endAngle: 225,
+			cx: 150,
+			cy: 150,
+		},
+	];
 
 	return (
-		<div className="relative flex items-center justify-center">
-			<svg width="80%" height="80%" viewBox="0 0 42 42">
-				{/* Background Circle */}
-				<circle
-					cx="21"
-					cy="21"
-					r="15.91549430918954"
-					fill="transparent"
-					stroke="#e9ecef"
-					strokeWidth="5"
-				/>
-
-				{/* Pie Segments */}
-				{segments.map((segment, index) => {
-					const percentage = getPercentage(segment.value);
-					if (percentage === 0) return null; // Skip empty values
-
-					const strokeDasharray = `${percentage} ${100 - percentage}`;
-					const strokeDashoffset = cumulativeOffset;
-					cumulativeOffset -= percentage;
-
-					return (
-						<motion.circle
-							key={index}
-							cx="21"
-							cy="21"
-							r="15.91549430918954"
-							fill="transparent"
-							stroke={segment.color}
-							strokeWidth="5"
-							strokeDasharray={strokeDasharray}
-							initial={{ strokeDashoffset: 100 }} // Start empty
-							animate={{ strokeDashoffset: strokeDashoffset }} // Animate fill
-							transition={{
-								duration: 4, // Smooth animation
-								delay: index * 0.8, // Staggered effect
-								ease: "easeInOut",
-							}}
-							onMouseEnter={() =>
-								setHoveredSegment(`${segment.label}: ${segment.value}`)
-							}
-							onMouseLeave={() => setHoveredSegment(null)}
-						/>
-					);
-				})}
-			</svg>
-
+		<div className="relative flex items-center justify-center w-full -mt-20 h-[300px] sm:h-[400px]">
+			<PieChart
+				series={series}
+				sx={{
+					width: "100%", // 100% width for the container
+					height: "100%", // 100% height for the container
+				}}
+			/>
 			{/* Tooltip */}
-			{hoveredSegment && (
-				<div className="absolute right-0 top-0 transform -translate-y-1/2 bg-black text-white text-xs px-2 py-1 rounded-md shadow-md">
-					{hoveredSegment}
-				</div>
-			)}
 		</div>
 	);
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
-import { updateCompanyProfile } from "../../../utils/api"; // ✅ Import API function
+import { ChangeEvent, useEffect, useState } from "react";
+import { updateCompanyProfile } from "../../../utils/api";
 import {
 	Dialog,
 	DialogContent,
@@ -10,57 +10,107 @@ import {
 import { Button } from "@/components/ui/utilitycomponents/button";
 import { Input } from "./input";
 import Image from "next/image";
+import {
+	getUserFromCookie,
+	getTokenFromCookie,
+} from "utils/helper/getUserFromCookie";
+
+interface AdminData {
+	name: string;
+	email: string;
+	phoneNo: string;
+	address: string;
+	profileImage: string;
+}
+
+interface EditAdminDialogProps {
+	open: boolean;
+	onClose: () => void;
+	initialData: AdminData;
+	adminId: string;
+	onUpdate: (updatedAdmin: AdminData) => void;
+}
 
 export default function EditAdminDialog({
 	open,
 	onClose,
 	initialData,
-	companyId,
 	adminId,
-	token,
-}: {
-	open: boolean;
-	onClose: () => void;
-	initialData: {
-		name: string;
-		email: string;
-		phoneNo: string;
-		address: string;
-		profileImage: string;
-	};
-	companyId: string;
-	adminId: string;
-	token: string;
-}) {
-	const [formData, setFormData] = useState(initialData);
+	onUpdate,
+}: EditAdminDialogProps) {
+	const [formData, setFormData] = useState<AdminData>(initialData);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [token, setToken] = useState<string | null>(null);
+	const [companyId, setCompanyId] = useState<string | null>(null);
+	const [selectedFile, setSelectedFile] = useState<File | null>(null); // For handling the selected file
 
-	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+	useEffect(() => {
+		setFormData(initialData);
+	}, [initialData]);
+
+	useEffect(() => {
+		const user = getUserFromCookie();
+		const authToken = getTokenFromCookie();
+
+		if (user?.companyId && authToken) {
+			setToken(authToken);
+			setCompanyId(user.companyId);
+		} else {
+			console.warn("⚠️ Missing token or company ID.");
+			setError("Authentication info is missing. Please log in again.");
+		}
+	}, []);
+
+	const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
 		setFormData({ ...formData, [e.target.id]: e.target.value });
 	};
 
+	// Handle Image Upload
+	const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		if (file) {
+			setSelectedFile(file);
+			// Optionally, you can preview the image before saving
+			const reader = new FileReader();
+			reader.onloadend = () => {
+				setFormData((prev) => ({
+					...prev,
+					profileImage: reader.result as string, // Preview in base64 for immediate display
+				}));
+			};
+			reader.readAsDataURL(file);
+		}
+	};
+
 	const handleSave = async () => {
+		if (!token || !companyId) return;
+
 		try {
 			setLoading(true);
 			setError(null);
 
-			// ✅ Call the updateCompanyProfile API with the updated admin details
-			await updateCompanyProfile(
-				companyId,
-				{
-					admins: [
-						{
-							id: adminId,
-							...formData, // ✅ Update only the admin details
-						},
-					],
-				},
-				token
+			// Construct FormData object for sending multipart/form-data
+			const formDataToSend = new FormData();
+			formDataToSend.append("companyName", formData.name); // Assuming you want the company name as well
+
+			// Add admins data (converting to JSON)
+			formDataToSend.append(
+				"admins",
+				JSON.stringify([{ id: adminId, ...formData }])
 			);
 
-			alert("Admin updated successfully!");
-			onClose(); // ✅ Close the dialog after updating
+			// If an image was selected, append it to the formData as well
+			if (selectedFile) {
+				formDataToSend.append("profileImage", selectedFile); // Append the actual file object
+			}
+
+			// Update company profile with formDataToSend
+			await updateCompanyProfile(companyId, formDataToSend, token);
+
+			// Assuming onUpdate is a function that handles post-update logic
+			onUpdate({ ...formData });
+			onClose();
 		} catch (err) {
 			setError("Failed to update admin. Please try again.");
 			console.error("Update Error:", err);
@@ -68,20 +118,6 @@ export default function EditAdminDialog({
 			setLoading(false);
 		}
 	};
-
-	function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
-		const file = event.target.files?.[0];
-		if (file) {
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				setFormData((prev) => ({
-					...prev,
-					profileImage: reader.result as string,
-				}));
-			};
-			reader.readAsDataURL(file);
-		}
-	}
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
@@ -92,19 +128,18 @@ export default function EditAdminDialog({
 				<div className="p-6 space-y-4">
 					{["name", "email", "phoneNo", "address"].map((field) => (
 						<div key={field} className="space-y-2">
-							<label htmlFor={field} className="text-sm font-medium">
+							<label htmlFor={field} className="text-sm font-medium capitalize">
 								{field}
 							</label>
 							<Input
 								id={field}
 								placeholder={field}
-								value={formData[field as keyof typeof formData]}
+								value={formData[field as keyof AdminData]}
 								onChange={handleChange}
 							/>
 						</div>
 					))}
 
-					{/* Profile Image Upload */}
 					<div className="space-y-2">
 						<label className="text-sm font-medium">Profile Image</label>
 						<div className="flex items-center gap-4">
@@ -134,10 +169,8 @@ export default function EditAdminDialog({
 						</div>
 					</div>
 
-					{/* Error Message */}
 					{error && <p className="text-red-500 text-sm">{error}</p>}
 
-					{/* Buttons */}
 					<div className="flex gap-4 pt-4">
 						<Button variant="outline" className="flex-1" onClick={onClose}>
 							Cancel

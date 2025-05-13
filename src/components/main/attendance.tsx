@@ -3,9 +3,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import { ChevronDown, Search, UserPlus, Users } from "lucide-react";
 import { Avatar, AvatarFallback } from "./avatar";
-import { Badge } from "./badge";
-
-import { Input } from "./input";
+import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import {
 	getUsersByCompany,
 	getTotalLeavesByCompany,
@@ -183,17 +181,22 @@ export function Attendance() {
 	const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
 
 	// Define dailyAttendance as an empty array initially
-	const searchParams = useSearchParams();
-	const companyId = searchParams.get("companyId");
-	const userId = searchParams.get("id");
+	const [companyId, setCompanyId] = useState<string | null>(null);
+	const [userId, setUserId] = useState<string | null>(null);
 
-	const [isNotificationOpen, setNotificationOpen] = useState(false);
+	useEffect(() => {
+		const user = getUserFromCookie();
+		if (user) {
+			setCompanyId(user.companyId);
+			setUserId(user.id);
+		}
+	}, []);
 
 	const validCompanyId = companyId as string;
 
 	useEffect(() => {
 		if (!validCompanyId) {
-			console.warn("⚠️ No companyId found in URL, skipping API call.");
+			console.warn("⚠️ No companyId found in Cookie, skipping API call.");
 			return;
 		}
 

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 
 import StatsGrid from "../../../app/common/statCards";
 import ChartsGrid from "../../../app/common/Charts";
-
+import CompleteProfileModal from "@/components/main/companyProfile";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -25,7 +25,7 @@ import { useSearchParams } from "next/navigation";
 import EmployeeTable from "../../../app/common/employeeTable";
 import { Employee } from "utils/extras/types/types";
 import { useRouter } from "next/navigation";
-import Cookies from "js-cookie";
+import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import Image from "next/image";
 
 export function EmployeeDashboard() {
@@ -37,7 +37,7 @@ export function EmployeeDashboard() {
 	const [activeUsers, setActiveUsers] = useState<number | null>(null);
 	const [companyRequests, setCompanyRequests] = useState<any[]>([]);
 	const [departments, setDepartments] = useState<string[]>([]);
-
+	const [showModal, setShowModal] = useState(false);
 	const [employees, setEmployees] = useState<Employee[]>([]);
 
 	interface LeaveRequest {
@@ -56,7 +56,6 @@ export function EmployeeDashboard() {
 		OnTime: 0,
 	});
 	const router = useRouter();
-
 
 	const handleExport = async (format: string) => {
 		if (!validCompanyId) {
@@ -156,6 +155,18 @@ export function EmployeeDashboard() {
 		saveAs(dataBlob, "company_data.xlsx");
 	};
 
+	useEffect(() => {
+		setShowModal(true);
+
+		// Auto-close after 10 seconds
+		const timer = setTimeout(() => {
+			setShowModal(false);
+		}, 600000); // 10 seconds
+
+		// Cleanup timer if component unmounts
+		return () => clearTimeout(timer);
+	}, []);
+
 	interface LeaveRecord {
 		name: string;
 		date?: string;
@@ -165,19 +176,26 @@ export function EmployeeDashboard() {
 	const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
 
 	// Define dailyAttendance as an empty array initially
-	const searchParams = useSearchParams();
-	const companyId = searchParams.get("companyId");
-	const userId = searchParams.get("id");
-	const companyName = searchParams.get("companyName");
-	const hasCompanyProfile = Boolean(companyId && companyName);
-
 	const [isNotificationOpen, setNotificationOpen] = useState(false);
+	const [companyId, setCompanyId] = useState<string | null>(null);
+	const [userId, setUserId] = useState<string | null>(null);
+	const [companyName, setCompanyName] = useState<string | null>(null);
+
+	useEffect(() => {
+		const user = getUserFromCookie();
+		if (user) {
+			setCompanyId(user.companyId);
+			setUserId(user.id);
+			setCompanyName(user.companyName);
+		}
+	}, []);
 
 	const validCompanyId = companyId as string;
+	const hasCompanyProfile = Boolean(companyId && companyName);
 
 	useEffect(() => {
 		if (!validCompanyId) {
-			console.warn("⚠️ No companyId found in URL, skipping API call.");
+			console.warn("⚠️ No companyId found in cookie, skipping API call.");
 			return;
 		}
 
@@ -195,19 +213,20 @@ export function EmployeeDashboard() {
 					),
 				];
 				setDepartments(uniqueDepartments as string[]);
+
 				// ✅ Fetch Total Leaves
 				const leaveData = await getTotalLeavesByCompany(validCompanyId);
-				setLeaveRecords(leaveData?.leaveRecords || []); // Set leave records here
+				setLeaveRecords(leaveData?.leaveRecords || []);
 				setTotalLeaves(leaveData?.totalLeaves || 0);
 
 				// ✅ Fetch Active vs Inactive Users
 				const userStats = await getUserActivityStats(validCompanyId);
-				console.log("📌 API Response:", userStats); // Debugging
+				console.log("📌 API Response:", userStats);
 
 				if (userStats) {
 					setActiveUsers(userStats.activeUsers || 0);
 					setInactiveUsers(userStats.inactiveUsers || 0);
-					setAttendanceStats(userStats.attendanceStats || {}); // Ensure it's an object
+					setAttendanceStats(userStats.attendanceStats || {});
 				}
 
 				// ✅ Calculate New Employees (Joined in the Last 30 Days)
@@ -229,12 +248,12 @@ export function EmployeeDashboard() {
 				);
 				setCompanyData(attendanceData || []);
 
-				// Fetch Total Requests
+				// ✅ Fetch Total Requests
 				const companyRequests = await getCompanyRequests(validCompanyId);
 				console.log("📌 API Response:", companyRequests);
 				setCompanyRequests(companyRequests.requests || []);
 
-				//✅ Fetch Leave Requests for the Company
+				// ✅ Fetch Leave Requests for the Company
 				const leaveRequests = await getCompanyLeaveRequests(validCompanyId);
 				console.log("leave request", leaveRequests);
 				setLeaveRequests(leaveRequests.requests || []);
@@ -290,6 +309,9 @@ export function EmployeeDashboard() {
 				showNotification={true}
 				selectedEmployee={undefined}
 			/>
+			{showModal && (
+				<CompleteProfileModal onClose={() => setShowModal(false)} />
+			)}
 		</div>
 	);
 }

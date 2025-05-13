@@ -8,29 +8,38 @@ import {
 } from "@/components/ui/utilitycomponents/dialog";
 import { Button } from "@/components/ui/utilitycomponents/button";
 import { Input } from "./input";
-import { useSearchParams } from "next/navigation";
-import { getCompanyProfile, updateCompanyProfile } from "../../../utils/api"; // Correct API function
+import { updateCompanyProfile } from "../../../utils/api";
+
+// Helper function to retrieve a cookie value by name
+const getCookie = (name: string): string | null => {
+	const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+	return match ? decodeURIComponent(match[2]) : null;
+};
+
+// Type for the form data
+type FormData = {
+	name: string;
+	address: string;
+	url: string;
+	branch: string;
+	phone: string;
+	email: string;
+};
+
+interface EditCompanyDialogProps {
+	open: boolean;
+	onClose: () => void;
+	initialData: FormData;
+	onUpdated?: (data: FormData) => void;
+}
 
 export default function EditCompanyDialog({
 	open,
 	onClose,
 	initialData,
-}: {
-	open: boolean;
-	onClose: () => void;
-	initialData: {
-		name: string;
-		address: string;
-		url: string;
-		branch: string;
-		phone: string;
-		email: string;
-	};
-}) {
-	const searchParams = useSearchParams();
-	const companyId = searchParams.get("companyId");
-
-	const [formData, setFormData] = useState({
+	onUpdated,
+}: EditCompanyDialogProps) {
+	const [formData, setFormData] = useState<FormData>({
 		name: "",
 		address: "",
 		url: "",
@@ -40,36 +49,32 @@ export default function EditCompanyDialog({
 	});
 
 	const [loading, setLoading] = useState(false);
+	const [companyId, setCompanyId] = useState<string | null>(null);
 	const [token, setToken] = useState<string | null>(null);
 
-	// Fetch token from localStorage
+	// Fetch user data and token from cookies
 	useEffect(() => {
-		const storedToken = localStorage.getItem("token");
-		if (storedToken) setToken(storedToken);
+		const userCookieRaw = getCookie("user");
+		const tokenCookie = getCookie("token");
+
+		if (userCookieRaw) {
+			try {
+				const user = JSON.parse(userCookieRaw);
+				if (user.companyId) setCompanyId(user.companyId);
+			} catch (error) {
+				console.error("Error parsing user cookie:", error);
+			}
+		}
+
+		if (tokenCookie) setToken(tokenCookie);
 	}, []);
 
-	// Fetch company details
+	// Update form data when dialog is opened or initialData changes
 	useEffect(() => {
-		const getCompanyDetails = async () => {
-			if (!companyId || !token) return;
-
-			try {
-				const data = await getCompanyProfile(companyId); // ✅ Correct function for fetching
-				setFormData({
-					name: data.companyName || "",
-					address: data.branch || "", // ✅ "branch" is used as address
-					url: data.website || "",
-					phone: data.phone || "",
-					branch: data.branch || "",
-					email: data.email || "",
-				});
-			} catch (error) {
-				console.error("❌ Error fetching company data:", error);
-			}
-		};
-
-		getCompanyDetails();
-	}, [companyId, token]);
+		if (open && initialData) {
+			setFormData(initialData);
+		}
+	}, [open, initialData]);
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setFormData({ ...formData, [e.target.id]: e.target.value });
@@ -80,20 +85,11 @@ export default function EditCompanyDialog({
 		setLoading(true);
 
 		try {
-			await updateCompanyProfile(
-				companyId,
-				{
-					companyName: formData.name,
-					phone: formData.phone,
-					website: formData.url,
-					branch: formData.branch,
-					email: formData.email,
-				},
-				token
-			);
-
-			alert("✅ Company details updated successfully!");
-			onClose();
+			const formDataToSend = new FormData();
+			Object.entries(formData).forEach(([key, value]) => {
+				formDataToSend.append(key, value);
+			});
+			await updateCompanyProfile(companyId, formDataToSend, token);
 		} catch (error) {
 			console.error("❌ Error updating company:", error);
 			alert("❌ Failed to update company details.");
@@ -111,77 +107,34 @@ export default function EditCompanyDialog({
 					</DialogTitle>
 				</div>
 				<div className="p-6 space-y-4">
-					<div className="space-y-2">
-						<label htmlFor="name" className="text-sm font-medium">
-							Company Name
-						</label>
-						<Input
-							id="name"
-							placeholder="Company Name"
-							value={formData.name}
-							onChange={handleChange}
-						/>
-					</div>
-
-					<div className="space-y-2">
-						<label htmlFor="address" className="text-sm font-medium">
-							Company Address
-						</label>
-						<Input
-							id="address"
-							placeholder="Company Address"
-							value={formData.address}
-							onChange={handleChange}
-						/>
-					</div>
-
-					<div className="space-y-2">
-						<label htmlFor="url" className="text-sm font-medium">
-							Company URL
-						</label>
-						<Input
-							id="url"
-							placeholder="Company URL"
-							value={formData.url}
-							onChange={handleChange}
-						/>
-					</div>
-
-					<div className="space-y-2">
-						<label htmlFor="phone" className="text-sm font-medium">
-							Phone
-						</label>
-						<Input
-							id="phone"
-							placeholder="Company Phone"
-							value={formData.phone}
-							onChange={handleChange}
-						/>
-					</div>
-
-					<div className="space-y-2">
-						<label htmlFor="branch" className="text-sm font-medium">
-							Company Branch
-						</label>
-						<Input
-							id="branch"
-							placeholder="Company Branch"
-							value={formData.branch}
-							onChange={handleChange}
-						/>
-					</div>
-
-					<div className="space-y-2">
-						<label htmlFor="email" className="text-sm font-medium">
-							Email
-						</label>
-						<Input
-							id="email"
-							placeholder="Company Email"
-							value={formData.email}
-							onChange={handleChange}
-						/>
-					</div>
+					{[
+						{ label: "Company Name", id: "name", placeholder: "Company Name" },
+						{
+							label: "Company Address",
+							id: "address",
+							placeholder: "Company Address",
+						},
+						{ label: "Company URL", id: "url", placeholder: "Company URL" },
+						{ label: "Phone", id: "phone", placeholder: "Company Phone" },
+						{
+							label: "Company Branch",
+							id: "branch",
+							placeholder: "Company Branch",
+						},
+						{ label: "Email", id: "email", placeholder: "Company Email" },
+					].map(({ label, id, placeholder }) => (
+						<div key={id} className="space-y-2">
+							<label htmlFor={id} className="text-sm font-medium">
+								{label}
+							</label>
+							<Input
+								id={id}
+								placeholder={placeholder}
+								value={formData[id as keyof FormData]}
+								onChange={handleChange}
+							/>
+						</div>
+					))}
 
 					<div className="flex gap-4 pt-4">
 						<Button variant="outline" className="flex-1" onClick={onClose}>

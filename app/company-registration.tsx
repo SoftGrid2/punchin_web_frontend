@@ -29,6 +29,7 @@ const companyTypes = [
 	"LLP",
 	"Other",
 ];
+import Cookies from "js-cookie";
 export interface GoogleMapComponentProps {
 	onShapeComplete: (coordinates: google.maps.LatLngLiteral[]) => void;
 	isDrawing: boolean;
@@ -171,12 +172,13 @@ export default function CompanyRegistration() {
 		}
 	};
 	const handleLocationSubmit = async (): Promise<boolean> => {
-		setIsSubmitting(true); // 🚀 Start submission
+		setIsSubmitting(true);
 
 		try {
-			const token = localStorage.getItem("token");
+			// ✅ Get token from cookies
+			const token = Cookies.get("token");
 			if (!token) {
-				console.error("❌ No authentication token found.");
+				console.error("❌ No authentication token found in cookies.");
 				setIsSubmitting(false);
 				return false;
 			}
@@ -188,7 +190,7 @@ export default function CompanyRegistration() {
 				{ ...companyDetails, companyIdFromURL }
 			);
 
-			// 🚀 **Directly push to success page without validation**
+			// 🚀 Directly push to success page without validation
 			const companyId = response?.profile?.companyId || companyIdFromURL;
 			const companyName =
 				response?.profile?.companyName ||
@@ -300,22 +302,16 @@ export default function CompanyRegistration() {
 		}
 	}, [companyIdFromURL, companyNameFromURL]);
 
-	useEffect(() => {
-		if (typeof window !== "undefined") {
-			setToken(localStorage.getItem("token"));
-		}
-	}, []);
-
 	function removeDocument(index: number): void {
 		throw new Error("Function not implemented.");
 	}
 
 	return (
-		<div className="container mx-auto">
+		<div className="container mx-auto mb-4">
 			{/* Progress Steps */}
-			<div className="flex justify-end mb-8">
+			<div className="flex justify-end mb-4 mr-8 mt-4">
 				<div className="flex items-center gap-2">
-					<div className="flex items-center">
+					<div className="flex items-center ">
 						<div
 							className={cn(
 								"w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer",
