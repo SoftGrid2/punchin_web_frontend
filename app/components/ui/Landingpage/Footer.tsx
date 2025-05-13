@@ -59,7 +59,7 @@ export default function Footer() {
 					<h2 className="text-lg font-semibold mb-4">
 						Subscribe to our newsletter
 					</h2>
-					<div className="flex  sm:flex-col w-full sm:w-[90%] md:w-[70%] mx-auto sm:mx-0">
+					<div className="flex  flex-row w-full sm:w-[90%] md:w-[70%] mx-auto sm:mx-0">
 						<input
 							className="flex-grow bg-[#09090b] text-[#f4f4f5] sm:pl-4 py-2 rounded-tl-md rounded-bl-md  sm:rounded-l-lg sm:rounded-t-none border border-white/10 focus:outline-none  transition"
 							type="email"
@@ -67,7 +67,7 @@ export default function Footer() {
 						/>
 						<a
 							href="mailto:zynotexventures@gmail.com?subject=Newsletter Subscription&body=I would like to subscribe to the newsletter."
-							className="px-3 bg-indigo-700 py-2 rounded-br-md rounded-tr-md sm:rounded-b-none border-t-0 sm:border-t border border-white/10 hover:bg-indigo-800 transition whitespace-nowrap text-center">
+							className="px-3 bg-indigo-700 py-2 xl:rounded-br-md lg:rounded-br-md rounded-br-md rounded-tr-md sm:rounded-b-none border-t-0 sm:border-t border border-white/10 hover:bg-indigo-800 transition whitespace-nowrap text-center">
 							Send
 						</a>
 					</div>

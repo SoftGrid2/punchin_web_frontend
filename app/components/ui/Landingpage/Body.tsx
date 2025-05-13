@@ -59,7 +59,7 @@ export default function Body() {
 				initial={{ opacity: 0, y: 40 }}
 				whileInView={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.8 }}
-				className="lg:w-[800px] 2xl:w-[1250px] w-full h-[500px] border-2 hidden sm:hidden md:block lg:block border-gray-700 mt-24 mb-28 rounded-2xl relative">
+				className="  2xl:w-[1250px] w-full h-[500px] border-2 hidden sm:hidden md:block lg:block border-gray-700 mt-24 mb-28 rounded-2xl relative">
 				{/* Left Side: Text and SVG */}
 				<div className="absolute left-10 top-52 transform -translate-y-1/2">
 					<DrawCircleText />
@@ -78,7 +78,7 @@ export default function Body() {
 							/>
 						</svg>
 
-						<div className="relative bg-purple-700 px-4 py-2 ml-[480px] rounded-full animate-bounce transition-all text-white rotate-12 hover:bg-purple-800 text-center">
+						<div className="relative bg-purple-700 px-4 py-2 ml-[480px] hidden lg:block rounded-full animate-bounce transition-all text-white rotate-12 hover:bg-purple-800 text-center">
 							Get Access Today
 						</div>
 					</div>
@@ -98,7 +98,7 @@ export default function Body() {
 				{/* Right Side: Image */}
 				<div className="absolute right-2 top-76 transform -translate-y-1/2">
 					<div className="absolute -top-12 right-46 z-10 backdrop-blur-3xl">
-						<button className="bg-yellow-500 text-white px-3 py-1 font-bold rounded-full text-sm font-semibold -rotate-30 shadow-md hover:scale-165 hover:rotate-30 transition">
+						<button className="bg-yellow-500 md:hidden lg:block xl:block text-white px-3 py-1 font-bold rounded-full text-sm font-semibold -rotate-30 shadow-md hover:scale-165 hover:rotate-30 transition">
 							Punchin 👊
 						</button>
 					</div>
@@ -107,7 +107,7 @@ export default function Body() {
 						height={400}
 						src="/1.png"
 						alt="Employee Tracking"
-						className="hidden lg:block lg:w-[400px] lg:h-[400px] 2xl:w-[600px] rounded-lg shadow-lg"
+						className="hidden md:block lg:block lg:w-[400px] lg:h-[400px] 2xl:w-[600px] rounded-lg shadow-lg"
 					/>
 				</div>
 			</motion.div>
