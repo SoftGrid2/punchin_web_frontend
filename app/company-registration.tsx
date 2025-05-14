@@ -36,7 +36,7 @@ export interface GoogleMapComponentProps {
 }
 export default function CompanyRegistration() {
 	const searchParams = useSearchParams();
-	const router = useRouter(); // ✅ Ensure companyId is stored in state
+	const router = useRouter();
 	const [companyDetails, setCompanyDetails] = useState({
 		companyId: "",
 		companyName: "",
@@ -108,44 +108,61 @@ export default function CompanyRegistration() {
 			companyId: companyIdFromURL || "",
 		};
 
+		// ✅ Prepare FormData correctly
 		const formData = new FormData();
 
 		// Append files
 		if (logoFile) formData.append("logo", logoFile);
-		if ((updatedCompanyDetails.documents ?? []).length > 0) {
-			(updatedCompanyDetails.documents
-				? Array.from(updatedCompanyDetails.documents)
-				: []
-			).forEach((file) => {
+		if (
+			updatedCompanyDetails.documents &&
+			updatedCompanyDetails.documents.length > 0
+		) {
+			Array.from(updatedCompanyDetails.documents).forEach((file) => {
 				formData.append("documents", file);
 			});
 		}
 
-		// Append fields
+		// Append all other fields, ensuring `companyId` is included
 		Object.keys(updatedCompanyDetails).forEach((key) => {
-			const value =
-				updatedCompanyDetails[key as keyof typeof updatedCompanyDetails];
-			if (value !== null && value !== undefined) {
-				formData.append(key, String(value));
+			if (
+				updatedCompanyDetails[key as keyof typeof updatedCompanyDetails] !==
+					null &&
+				updatedCompanyDetails[key as keyof typeof updatedCompanyDetails] !==
+					undefined
+			) {
+				formData.append(
+					key,
+					String(
+						updatedCompanyDetails[key as keyof typeof updatedCompanyDetails]
+					)
+				);
 			}
 		});
 
-		// Append locations
-		if (Array.isArray(locations) && locations.length > 0) {
-			formData.append("locations", JSON.stringify(locations));
-		}
-
+		// 🔍 Debug FormData contents before sending
 		console.log("🔹 FormData before submission:");
 		for (let [key, value] of formData.entries()) {
 			console.log(`🔹 ${key}:`, value);
 		}
 
 		try {
+			const token = Cookies.get("token");
+			if (!token) {
+				console.error("❌ No authentication token found.");
+				return;
+			}
+
+			// ✅ Ensure the API call is correctly structured
 			const response = await companyProfile(
-				null, // Pass null for logoFile if not available
-				null, // Pass null for documentFiles if not available
-				{ ...companyDetails, companyId: companyIdFromURL || "" } // Pass companyDetails as the third argument
+				logoFile,
+				companyDetails.documents || null,
+				companyDetails
 			);
+
+			if (!response) {
+				console.error("❌ Profile submission failed.");
+				return;
+			}
 
 			console.log("✅ Profile Created Successfully:", response);
 			setStep(2); // Move to next step
@@ -153,7 +170,6 @@ export default function CompanyRegistration() {
 			console.error("❌ Error uploading files & submitting profile:", error);
 		}
 	};
-
 	const handleLocationSubmit = async (): Promise<boolean> => {
 		setIsSubmitting(true);
 
@@ -344,395 +360,386 @@ export default function CompanyRegistration() {
 					</div>
 				</div>
 			</div>
-			<form onSubmit={handleSubmit}>
-				{step === 1 ? (
-					<Card className="max-w-4xl mx-auto p-6">
-						<h1 className="text-2xl font-semibold text-indigo-600 mb-8">
-							Company Details
-						</h1>
 
-						{/* Logo Upload */}
-						<div className="flex justify-center mb-8">
-							<div className="relative">
-								<label
-									htmlFor="logo-upload"
-									className="block text-sm font-medium text-gray-700 mb-2 text-center">
-									Company Logo
-								</label>
-								<div className="w-32 h-32 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden relative">
-									<input
-										type="file"
-										accept="image/*"
-										id="logo-upload"
-										className="hidden"
-										onChange={handleFileChange}
+			{step === 1 ? (
+				<Card className="max-w-4xl mx-auto p-6">
+					<h1 className="text-2xl font-semibold text-indigo-600 mb-8">
+						Company Details
+					</h1>
+
+					{/* Logo Upload */}
+					<div className="flex justify-center mb-8">
+						<div className="relative">
+							<label
+								htmlFor="logo-upload"
+								className="block text-sm font-medium text-gray-700 mb-2 text-center">
+								Company Logo
+							</label>
+							<div className="w-32 h-32 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden relative">
+								<input
+									type="file"
+									accept="image/*"
+									id="logo-upload"
+									className="hidden"
+									onChange={handleFileChange}
+								/>
+								{companyDetails.logo ? (
+									<Image
+										src={
+											typeof companyDetails.logo === "string"
+												? companyDetails.logo
+												: URL.createObjectURL(companyDetails.logo)
+										}
+										alt="Company Logo"
+										width={128}
+										height={128}
+										className="object-cover cursor-pointer"
+										onClick={() =>
+											document.getElementById("logo-upload")?.click()
+										}
 									/>
-									{companyDetails.logo ? (
-										<Image
-											src={
-												typeof companyDetails.logo === "string"
-													? companyDetails.logo
-													: URL.createObjectURL(companyDetails.logo)
-											}
-											alt="Company Logo"
-											width={128}
-											height={128}
-											className="object-cover cursor-pointer"
-											onClick={() =>
-												document.getElementById("logo-upload")?.click()
-											}
-										/>
-									) : (
-										<Camera
-											className="w-6 h-6 text-gray-400 cursor-pointer"
-											onClick={() =>
-												document.getElementById("logo-upload")?.click()
-											}
-										/>
-									)}
-								</div>
+								) : (
+									<Camera
+										className="w-6 h-6 text-gray-400 cursor-pointer"
+										onClick={() =>
+											document.getElementById("logo-upload")?.click()
+										}
+									/>
+								)}
 							</div>
 						</div>
+					</div>
 
-						{/* Form Fields */}
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Company Name
-								</label>
-								<Input
-									placeholder="Company name"
-									value={companyDetails.companyName}
-									disabled
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Phone Number
-								</label>
-								<Input
-									placeholder="Enter phone number"
-									value={companyDetails.phone}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											phone: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Email
-								</label>
-								<Input
-									placeholder="Company email"
-									value={companyDetails.email}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											email: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Website URL
-								</label>
-								<Input
-									placeholder="https://example.com"
-									value={companyDetails.website}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											website: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									City
-								</label>
-								<Input
-									placeholder="Enter city"
-									value={companyDetails.city}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											city: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									State
-								</label>
-								<Input
-									placeholder="Enter state"
-									value={companyDetails.state}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											state: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Zip Code
-								</label>
-								<Input
-									placeholder="Enter zip code"
-									value={companyDetails.zipCode}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											zipCode: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Company Type
-								</label>
-								<Select
-									value={companyDetails.companyType}
-									onValueChange={(value) =>
-										setCompanyDetails({ ...companyDetails, companyType: value })
-									}>
-									<SelectTrigger className="w-full">
-										<SelectValue placeholder="Select Company Type" />
-									</SelectTrigger>
-									<SelectContent>
-										{companyTypes.map((type) => (
-											<SelectItem key={type} value={type}>
-												{type}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Number of Employees
-								</label>
-								<Input
-									placeholder="Enter number of employees"
-									value={companyDetails.employeesCount}
-									type="number"
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											employeesCount: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							<div>
-								<label className="text-sm font-medium text-gray-700">
-									Branch
-								</label>
-								<Input
-									placeholder="Enter branch"
-									type="number"
-									value={branchCount || ""}
-									onChange={handleBranchCountChange}
-								/>
-							</div>
-
-							<div className="col-span-1 md:col-span-2">
-								<label className="text-sm font-medium text-gray-700">
-									Address
-								</label>
-								<Textarea
-									placeholder="Enter company address"
-									value={companyDetails.address}
-									onChange={(e) =>
-										setCompanyDetails({
-											...companyDetails,
-											address: e.target.value,
-										})
-									}
-								/>
-							</div>
-
-							{/* Upload Documents Section */}
-							<div className="col-span-1 md:col-span-2">
-								<label className="text-sm font-medium text-gray-700">
-									Upload Documents
-								</label>
-								<div className="border border-gray-300 p-4 rounded-md">
-									<input
-										type="file"
-										multiple
-										className="hidden"
-										id="document-upload"
-										accept=".pdf,.doc,.docx,.xls,.xlsx,.txt"
-										onChange={(event) => {
-											const files = event.target.files;
-											if (files) {
-												setUploadedDocuments((prev) => [
-													...prev,
-													...Array.from(files),
-												]);
-											}
-										}}
-									/>
-									<div className="flex justify-between items-center">
-										<span className="text-gray-500 text-sm">
-											Upload company-related documents (PDF, DOCX, XLS, etc.)
-										</span>
-										<Button
-											size="sm"
-											onClick={() =>
-												document.getElementById("document-upload")?.click()
-											}
-											className="bg-indigo-600 hover:bg-indigo-700 text-white cursor cursor-pointer">
-											Upload
-										</Button>
-									</div>
-									<ul className="mt-3">
-										{uploadedDocuments.map((doc, index) => (
-											<li
-												key={index}
-												onClick={() =>
-													setUploadedDocuments((prev) =>
-														prev.filter((_, i) => i !== index)
-													)
-												}>
-												{doc.name}
-												<button
-													className="text-red-500 cursor cursor-pointer"
-													onClick={() => removeDocument(index)}>
-													Remove
-												</button>
-											</li>
-										))}
-									</ul>
-								</div>
-							</div>
+					{/* Form Fields */}
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Company Name
+							</label>
+							<Input
+								placeholder="Company name"
+								value={companyDetails.companyName}
+								disabled
+							/>
 						</div>
 
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Phone Number
+							</label>
+							<Input
+								placeholder="Enter phone number"
+								value={companyDetails.phone}
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										phone: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">Email</label>
+							<Input
+								placeholder="Company email"
+								value={companyDetails.email}
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										email: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Website URL
+							</label>
+							<Input
+								placeholder="https://example.com"
+								value={companyDetails.website}
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										website: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">City</label>
+							<Input
+								placeholder="Enter city"
+								value={companyDetails.city}
+								onChange={(e) =>
+									setCompanyDetails({ ...companyDetails, city: e.target.value })
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">State</label>
+							<Input
+								placeholder="Enter state"
+								value={companyDetails.state}
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										state: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Zip Code
+							</label>
+							<Input
+								placeholder="Enter zip code"
+								value={companyDetails.zipCode}
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										zipCode: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Company Type
+							</label>
+							<Select
+								value={companyDetails.companyType}
+								onValueChange={(value) =>
+									setCompanyDetails({ ...companyDetails, companyType: value })
+								}>
+								<SelectTrigger className="w-full">
+									<SelectValue placeholder="Select Company Type" />
+								</SelectTrigger>
+								<SelectContent>
+									{companyTypes.map((type) => (
+										<SelectItem key={type} value={type}>
+											{type}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Number of Employees
+							</label>
+							<Input
+								placeholder="Enter number of employees"
+								value={companyDetails.employeesCount}
+								type="number"
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										employeesCount: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Branch
+							</label>
+							<Input
+								placeholder="Enter branch"
+								type="number"
+								value={branchCount || ""}
+								onChange={handleBranchCountChange}
+							/>
+						</div>
+
+						<div className="col-span-1 md:col-span-2">
+							<label className="text-sm font-medium text-gray-700">
+								Address
+							</label>
+							<Textarea
+								placeholder="Enter company address"
+								value={companyDetails.address}
+								onChange={(e) =>
+									setCompanyDetails({
+										...companyDetails,
+										address: e.target.value,
+									})
+								}
+							/>
+						</div>
+
+						{/* Upload Documents Section */}
+						<div className="col-span-1 md:col-span-2">
+							<label className="text-sm font-medium text-gray-700">
+								Upload Documents
+							</label>
+							<div className="border border-gray-300 p-4 rounded-md">
+								<input
+									type="file"
+									multiple
+									className="hidden"
+									id="document-upload"
+									accept=".pdf,.doc,.docx,.xls,.xlsx,.txt"
+									onChange={(event) => {
+										const files = event.target.files;
+										if (files) {
+											setUploadedDocuments((prev) => [
+												...prev,
+												...Array.from(files),
+											]);
+										}
+									}}
+								/>
+								<div className="flex justify-between items-center">
+									<span className="text-gray-500 text-sm">
+										Upload company-related documents (PDF, DOCX, XLS, etc.)
+									</span>
+									<Button
+										size="sm"
+										onClick={() =>
+											document.getElementById("document-upload")?.click()
+										}
+										className="bg-indigo-600 hover:bg-indigo-700 text-white">
+										Upload
+									</Button>
+								</div>
+								<ul className="mt-3">
+									{uploadedDocuments.map((doc, index) => (
+										<li
+											key={index}
+											onClick={() =>
+												setUploadedDocuments((prev) =>
+													prev.filter((_, i) => i !== index)
+												)
+											}>
+											{doc.name}
+											<button
+												className="text-red-500"
+												onClick={() => removeDocument(index)}>
+												Remove
+											</button>
+										</li>
+									))}
+								</ul>
+							</div>
+						</div>
+					</div>
+
+					<form onSubmit={handleSubmit}>
 						<Button
 							type="submit"
-							onClick={() => setStep(2)}
-							className="w-36 mx-auto flex  cursor cursor-pointer
-							 mt-8 bg-indigo-600 hover:bg-indigo-700">
+							className="w-full mt-8 bg-indigo-600 hover:bg-indigo-700">
 							Next
 						</Button>
-					</Card>
-				) : (
-					<Card className="max-w-4xl mx-auto p-6">
-						<h1 className="text-2xl font-semibold text-indigo-600 mb-6">
-							Add New Business Zone
-						</h1>
+					</form>
+				</Card>
+			) : (
+				<Card className="max-w-4xl mx-auto p-6">
+					<h1 className="text-2xl font-semibold text-indigo-600 mb-6">
+						Add New Business Zone
+					</h1>
 
-						<div className="mb-8">
-							<h2 className="text-lg font-medium mb-4">Instruction</h2>
-							<p className="text-gray-600 mb-4">
-								Create and connect dots in a specific area in the map to add a
-								new business zone
-							</p>
+					<div className="mb-8">
+						<h2 className="text-lg font-medium mb-4">Instruction</h2>
+						<p className="text-gray-600 mb-4">
+							Create and connect dots in a specific area in the map to add a new
+							business zone
+						</p>
 
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-								<div className="flex items-start gap-3">
-									<div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm flex-shrink-0">
-										1
-									</div>
-									<p className="text-gray-600">
-										Use this "Hand tool" to find your target zone.
-									</p>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							<div className="flex items-start gap-3">
+								<div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm flex-shrink-0">
+									1
 								</div>
+								<p className="text-gray-600">
+									Use this "Hand tool" to find your target zone.
+								</p>
+							</div>
 
-								<div className="flex items-start gap-3">
-									<div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm flex-shrink-0">
-										2
-									</div>
-									<p className="text-gray-600">
-										Use this "shape tool" to point out the areas and connect the
-										dots. Minimum 3 points/dots are required.
-									</p>
+							<div className="flex items-start gap-3">
+								<div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm flex-shrink-0">
+									2
 								</div>
+								<p className="text-gray-600">
+									Use this "shape tool" to point out the areas and connect the
+									dots. Minimum 3 points/dots are required.
+								</p>
 							</div>
 						</div>
+					</div>
 
-						<div className="flex flex-col gap-6 mb-8">
-							<div className="space-y-2">
+					<div className="flex flex-col gap-6 mb-8">
+						<div className="space-y-2">
+							<label className="text-sm font-medium">
+								Add Company Location (Default)
+							</label>
+							<Input
+								placeholder="Type here Company Location"
+								value={selectedLocation}
+								onChange={(e) => setSelectedLocation(e.target.value)} // Allow manual editing
+							/>
+
+							<LocationDisplay
+								locations={selectedCoordinates}
+								onLocationUpdate={handleLocationUpdate}
+							/>
+						</div>
+						{branchLocations.map((location, index) => (
+							<div className="space-y-2" key={index}>
 								<label className="text-sm font-medium">
-									Add Company Location (Default)
+									Branch Location {index + 1}
 								</label>
 								<Input
-									placeholder="Type here Company Location"
-									value={selectedLocation}
-									onChange={(e) => setSelectedLocation(e.target.value)} // Allow manual editing
+									placeholder="Branch Location"
+									value={location}
+									readOnly
 								/>
 
-								{/* Pass a callback to update the input field */}
+								{/* ✅ Display Branch Location Address */}
 								<LocationDisplay
-									locations={selectedCoordinates}
-									onLocationUpdate={handleLocationUpdate}
+									locations={branchCoordinates[index]}
+									onLocationUpdate={(loc) => {
+										handleBranchLocationUpdate(index, loc);
+									}}
 								/>
 							</div>
-							{branchLocations.map((location, index) => (
-								<div className="space-y-2" key={index}>
-									<label className="text-sm font-medium">
-										Branch Location {index + 1}
-									</label>
-									<Input
-										placeholder="Branch Location"
-										value={location}
-										readOnly
-									/>
+						))}
+					</div>
 
-									{/* ✅ Display Branch Location Address */}
-									<LocationDisplay
-										locations={branchCoordinates[index]}
-										onLocationUpdate={(loc) => {
-											handleBranchLocationUpdate(index, loc);
-										}}
-									/>
-								</div>
-							))}
-						</div>
+					{/* Map Component */}
+					<div className="w-full h-[400px] bg-gray-100 rounded-lg mb-6">
+						<GoogleMapComponent onShapeComplete={handleShapeComplete} />
+					</div>
 
-						{/* Map Component */}
-						<div className="w-full h-[400px] bg-gray-100 rounded-lg mb-6">
-							<GoogleMapComponent onShapeComplete={handleShapeComplete} />
-						</div>
-
-						<div className="flex justify-end gap-4">
-							<Button variant="outline" onClick={() => setStep(1)}>
-								Reset
-							</Button>
-							<Button
-								className="bg-indigo-600 hover:bg-indigo-700"
-								disabled={isSubmitting}
-								onClick={(e) => {
-									e.preventDefault();
-									handleSubmit(
-										e as unknown as React.FormEvent<HTMLFormElement>
-									);
-								}}>
-								{isSubmitting ? "Saving..." : "Submit"}
-							</Button>
-						</div>
-					</Card>
-				)}
-			</form>
+					<div className="flex justify-end gap-4">
+						<Button variant="outline" onClick={() => setStep(1)}>
+							Reset
+						</Button>
+						<Button
+							className="bg-indigo-600 hover:bg-indigo-700"
+							disabled={isSubmitting}
+							onClick={handleLocationSubmit}>
+							{isSubmitting ? "Saving..." : "Submit"}
+						</Button>
+					</div>
+				</Card>
+			)}
 		</div>
 	);
+}
+function setBranchCount(count: number) {
+	throw new Error("Function not implemented.");
+}
+
+function setIsDrawing(arg0: boolean) {
+	throw new Error("Function not implemented.");
 }
