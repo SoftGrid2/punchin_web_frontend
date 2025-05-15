@@ -79,7 +79,7 @@ export default function CompanyRegistration() {
 	const [uploadedDocuments, setUploadedDocuments] = useState<File[]>([]);
 	const [locations, setLocations] = useState<string[]>([]); // Add this state for locations
 	const handleLocationUpdate = (locationName: string) => {
-		setSelectedLocation(locationName); // Update input field with the location name
+		setSelectedLocation(locationName);
 	};
 
 	const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -170,6 +170,7 @@ export default function CompanyRegistration() {
 			console.error("❌ Error uploading files & submitting profile:", error);
 		}
 	};
+
 	const handleLocationSubmit = async (): Promise<boolean> => {
 		setIsSubmitting(true);
 
@@ -182,7 +183,20 @@ export default function CompanyRegistration() {
 				return false;
 			}
 
-			// Submit company profile
+			// Ensure locations are saved first before submitting the profile
+			const locationSaveResponse = await saveCompanyLocation(
+				companyDetails.companyId,
+				companyDetails.locations // Array of locations to be saved
+			);
+			if (!locationSaveResponse) {
+				console.error("❌ Failed to save company location.");
+				setIsSubmitting(false);
+				return false;
+			}
+
+			console.log("✅ Location saved successfully!");
+
+			// Submit company profile after locations have been saved
 			const response = await companyProfile(
 				logoFile,
 				companyDetails.documents || null,
@@ -207,17 +221,6 @@ export default function CompanyRegistration() {
 			const companyId = response.profile.companyId;
 			const companyName =
 				response.profile.companyName || companyDetails.companyName || "Company";
-
-			// Call saveCompanyLocation to save the location data
-			const locationSaveResponse = await saveCompanyLocation(
-				companyId,
-				companyDetails.locations
-			);
-			if (!locationSaveResponse) {
-				console.error("❌ Failed to save company location.");
-				setIsSubmitting(false);
-				return false;
-			}
 
 			// Proceed to success page
 			const successUrl = `/success?companyId=${encodeURIComponent(
@@ -249,13 +252,15 @@ export default function CompanyRegistration() {
 			if (typeof setIsDrawing === "function") {
 				setIsDrawing(false);
 			}
+
+			// Save location when the shape is completed
 			const result = await saveCompanyLocation(
 				companyDetails.companyId,
 				coordinates
 			);
 			if (!result) {
 				console.error("❌ Location save failed");
-				return;
+				return false; // Return false to indicate failure
 			}
 
 			console.log("✅ Location saved:", result);
@@ -292,6 +297,8 @@ export default function CompanyRegistration() {
 					console.error("❌ Geocoding failed:", status);
 				}
 			});
+
+			return true; // Return true to indicate success
 		},
 		[companyDetails.companyId, selectedCoordinates, branchLocations]
 	);
