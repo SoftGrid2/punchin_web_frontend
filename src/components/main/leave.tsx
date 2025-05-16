@@ -67,11 +67,6 @@ export function Leave() {
 				attendanceStats: {},
 			};
 
-			// ✅ Debugging: Log responses
-			"Fetched Users:", users);
-			"Fetched Leaves:", leaveData);
-			"Fetched User Stats:", userStats);
-
 			// ✅ Combine Data Safely
 			const exportData = users.map(
 				(user: {
@@ -198,7 +193,6 @@ export function Leave() {
 
 				// ✅ Fetch Active vs Inactive Users
 				const userStats = await getUserActivityStats(validCompanyId);
-				"📌 API Response:", userStats); // Debugging
 
 				if (userStats) {
 					setActiveUsers(userStats.activeUsers || 0);
@@ -227,7 +221,6 @@ export function Leave() {
 
 				// Fetch Total Requests
 				const companyRequests = await getCompanyRequests(validCompanyId);
-				"📌 API Response:", companyRequests);
 				setCompanyRequests(companyRequests.requests || []);
 
 				//✅ Fetch Leave Requests for the Company

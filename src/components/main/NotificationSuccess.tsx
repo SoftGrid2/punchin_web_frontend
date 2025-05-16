@@ -4,6 +4,7 @@ import React from "react";
 import { Check } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { useUserStore } from "utils/store/useAuthStore";
 interface NotificationSuccessProps {
 	companyName: string;
 }
@@ -25,7 +26,10 @@ const NotificationSuccess: React.FC<NotificationSuccessProps> = ({
 		{ x: 80, y: 40, size: 14, shape: "square" },
 	];
 	const handleDone = () => {
-		router.push("/dashboard");
+		const router = useRouter();
+		const getQueryParams = useUserStore((state) => state.getQueryParams);
+		const queryParams = getQueryParams();
+		router.push(`/dashboard${queryParams}`);
 	};
 
 	return (
