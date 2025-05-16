@@ -72,13 +72,11 @@ export function Sidebar() {
 	useEffect(() => {
 		const fetchCompanyProfile = async () => {
 			try {
-				console.log("🔍 Fetching company profile for ID:", companyId);
 				if (!companyId) {
 					console.error("❌ Company ID is missing");
 					return;
 				}
 				const data = await getCompanyProfile(companyId);
-				console.log("📦 Fetched data:", data);
 				if (data) {
 					setCompanyInfo({
 						name: data.companyName || "N/A",
@@ -87,7 +85,6 @@ export function Sidebar() {
 						branch: data.branch || "N/A",
 						phone: data.phone || "N/A",
 						email: data.email || "N/A",
-						
 					});
 					setAdmins(data.admins || []);
 				} else {

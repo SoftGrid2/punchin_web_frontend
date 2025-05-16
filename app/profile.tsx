@@ -86,9 +86,7 @@ export default function Profile() {
 
 		const fetchCompanyProfile = async () => {
 			try {
-				console.log("🔍 Fetching company profile for ID:", companyId);
 				const data = await getCompanyProfile(companyId);
-				console.log("📦 Fetched data:", data);
 				if (data) {
 					setData({
 						admins: data.admins || [],
@@ -97,7 +95,7 @@ export default function Profile() {
 							address: data.address || "N/A",
 							url: data.website || "N/A",
 							branch: data.branch || "N/A",
-							phone: data.phone || "N/A",
+							phone: data.phoneNo || "N/A",
 							email: data.email || "N/A",
 						},
 					});
@@ -306,7 +304,7 @@ export default function Profile() {
 					);
 					if (updatedAdmin) {
 						localStorage.setItem("adminData", JSON.stringify(updatedAdmin));
-						console.log("✅ Updated Admin Data:", updatedAdmin);
+						"✅ Updated Admin Data:", updatedAdmin);
 					}
 
 					return updatedAdmin;
@@ -339,7 +337,7 @@ export default function Profile() {
 					);
 					if (updatedData) {
 						localStorage.setItem("adminData", JSON.stringify(updatedData));
-						console.log("✅ Updated Admin Data:", updatedData);
+						"✅ Updated Admin Data:", updatedData);
 					}
 
 					return updatedData;

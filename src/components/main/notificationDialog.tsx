@@ -37,7 +37,6 @@ export default function NotificationDialog({
 
 	// ✅ Handle Notification Submit
 	const handleSubmit = async () => {
-		console.log("🚀 Submitting Notification...");
 
 		if (!companyId) {
 			console.error("❌ Error: companyId is missing!");

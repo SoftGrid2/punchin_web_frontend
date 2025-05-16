@@ -1,3 +1,5 @@
+import Cookies from "js-cookie";
+
 const API_BASE_URL =
 	process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -102,6 +104,7 @@ export async function resetPassword(
 	}
 }
 
+// create company profile
 export async function companyProfile(
 	logoFile: File | null,
 	documentFiles: FileList | null,
@@ -109,7 +112,6 @@ export async function companyProfile(
 ): Promise<any | null> {
 	const formData = new FormData();
 
-	// ✅ Append logo and documents
 	if (logoFile) formData.append("logo", logoFile);
 	if (documentFiles) {
 		Array.from(documentFiles).forEach((file) => {
@@ -117,7 +119,6 @@ export async function companyProfile(
 		});
 	}
 
-	// ✅ Ensure companyId is added
 	if (companyDetails.companyId) {
 		formData.append("companyId", companyDetails.companyId);
 	} else {
@@ -125,14 +126,18 @@ export async function companyProfile(
 		return null;
 	}
 
-	// ✅ Append other company details
+	// Append other fields except files & companyId
+	const excludedKeys = ["logo", "documents", "companyId"];
 	Object.keys(companyDetails).forEach((key) => {
-		if (companyDetails[key] !== null && companyDetails[key] !== undefined) {
+		if (
+			!excludedKeys.includes(key) &&
+			companyDetails[key] !== null &&
+			companyDetails[key] !== undefined
+		) {
 			formData.append(key, String(companyDetails[key]));
 		}
 	});
 
-	// ✅ Authentication token
 	const token = getCookie("token");
 	if (!token) {
 		console.error("❌ No authentication token found.");
@@ -159,13 +164,13 @@ export async function companyProfile(
 		}
 
 		const data = await response.json();
-		console.log("✅ Profile Created Successfully:", data);
 		return data.profile;
 	} catch (error) {
 		console.error("❌ Error uploading files & submitting profile:", error);
 		return null;
 	}
 }
+
 export async function saveCompanyLocation(companyId: string, locations: any[]) {
 	const token = getCookie("token");
 
@@ -227,8 +232,6 @@ export async function getTotalLeavesByCompany(companyId: string) {
 	const token = getCookie("token");
 
 	try {
-		console.log("🔹 Fetching leaves for companyId:", companyId);
-
 		const response = await fetch(`${API_BASE_URL}/leave/company/${companyId}`, {
 			method: "GET",
 			headers: {
@@ -244,7 +247,6 @@ export async function getTotalLeavesByCompany(companyId: string) {
 		}
 
 		const data = await response.json();
-		console.log("✅ Leaves Data Received:", data);
 		return data;
 	} catch (error) {
 		console.error("❌ Error fetching total leaves:", error);
@@ -279,7 +281,6 @@ export async function getCompanyData(companyId: string, formattedDate: string) {
 		}
 
 		const companyData = await companyResponse.json();
-		console.log("✅ Company Data:", companyData);
 
 		return companyData;
 	} catch (error) {
@@ -294,7 +295,6 @@ export async function createUser(formData: FormData, companyId: string) {
 
 		// 🔹 Log formData entries for debugging
 		for (const pair of formData.entries()) {
-			console.log(`📂 ${pair[0]}:`, pair[1]);
 		}
 
 		const response = await fetch(`${API_BASE_URL}/user/${companyId}`, {
@@ -312,7 +312,6 @@ export async function createUser(formData: FormData, companyId: string) {
 
 		// 🔹 Log response for debugging
 		const data = await response.json();
-		console.log("✅ User Created Successfully:", data);
 
 		return data;
 	} catch (error) {
@@ -424,8 +423,7 @@ export const createNotification = async (
 		throw new Error("No authentication token found!");
 	}
 
-	const apiUrl = `${API_BASE_URL}/notifications/company/${companyId}`; // ✅ Update API URL
-	console.log("📌 Sending API Request to:", apiUrl);
+	const apiUrl = `${API_BASE_URL}/notifications/company/${companyId}`;
 
 	const response = await fetch(apiUrl, {
 		method: "POST",
@@ -495,7 +493,9 @@ export interface UpdateCompanyProfileData {
 
 export const updateCompanyProfile = async (
 	companyId: string,
-	data: FormData,
+	logoFile: File | null,
+	p0: FileList | null,
+	data: UpdateCompanyProfileData,
 	token: string
 ): Promise<any> => {
 	try {
@@ -510,6 +510,52 @@ export const updateCompanyProfile = async (
 				body: JSON.stringify(data),
 			}
 		);
+
+		if (!response.ok) {
+			const errorData = await response.json();
+			throw new Error(errorData.error || "Failed to update company profile");
+		}
+
+		return await response.json();
+	} catch (error: any) {
+		console.error("❌ Error updating company profile:", error.message);
+		throw { error: error.message || "Internal Server Error" };
+	}
+};
+
+export interface UpdateCompanyProfileData {
+	companyName?: string;
+	website?: string;
+	phone?: string;
+	email?: string;
+	branch?: string;
+	address?: string;
+	city?: string;
+	state?: string;
+	zipCode?: string;
+	industry?: string;
+	locations?: {
+		coordinates: [number, number];
+		address?: string;
+	}[];
+}
+
+export const updatedCompanyProfile = async (
+	companyId: string,
+	data: UpdateCompanyProfileData
+): Promise<any> => {
+	try {
+		const token = Cookies.get("token");
+		if (!token) throw new Error("Authentication token missing");
+
+		const response = await fetch(`${API_BASE_URL}/profile/${companyId}`, {
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify(data),
+		});
 
 		if (!response.ok) {
 			const errorData = await response.json();
@@ -564,7 +610,6 @@ export async function getEmployeeById(id: string) {
 		}
 
 		const data = await response.json();
-		console.log("✅ Full employee data:", data);
 
 		// Return both user and attendance
 		return {
@@ -579,7 +624,7 @@ export async function getEmployeeById(id: string) {
 
 export const getCompanyLocations = async (companyId: string) => {
 	try {
-		const token = getCookie("token"); // or sessionStorage, based on your app
+		const token = getCookie("token");
 
 		const res = await fetch(`${API_BASE_URL}/profile/${companyId}/locations`, {
 			headers: {

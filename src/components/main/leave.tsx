@@ -68,9 +68,9 @@ export function Leave() {
 			};
 
 			// ✅ Debugging: Log responses
-			console.log("Fetched Users:", users);
-			console.log("Fetched Leaves:", leaveData);
-			console.log("Fetched User Stats:", userStats);
+			"Fetched Users:", users);
+			"Fetched Leaves:", leaveData);
+			"Fetched User Stats:", userStats);
 
 			// ✅ Combine Data Safely
 			const exportData = users.map(
@@ -198,7 +198,7 @@ export function Leave() {
 
 				// ✅ Fetch Active vs Inactive Users
 				const userStats = await getUserActivityStats(validCompanyId);
-				console.log("📌 API Response:", userStats); // Debugging
+				"📌 API Response:", userStats); // Debugging
 
 				if (userStats) {
 					setActiveUsers(userStats.activeUsers || 0);
@@ -227,7 +227,7 @@ export function Leave() {
 
 				// Fetch Total Requests
 				const companyRequests = await getCompanyRequests(validCompanyId);
-				console.log("📌 API Response:", companyRequests);
+				"📌 API Response:", companyRequests);
 				setCompanyRequests(companyRequests.requests || []);
 
 				//✅ Fetch Leave Requests for the Company

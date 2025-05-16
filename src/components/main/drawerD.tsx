@@ -40,6 +40,11 @@ interface DrawerDemoProps {
 	locations?: string[];
 }
 
+type LocationType = {
+	address: string;
+	coordinates: { lat: number; lng: number }[];
+};
+
 export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	const [showPassword, setShowPassword] = React.useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
@@ -61,7 +66,9 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		profileImage: null as File | null,
 		documents: [] as File[],
 	});
-	const [companyName, setCompanyName] = React.useState<string | undefined>(undefined);
+	const [companyName, setCompanyName] = React.useState<string | undefined>(
+		undefined
+	);
 	const companyId = useUserStore((state) => state.companyId);
 	useEffect(() => {
 		const user = getUserFromCookie();
@@ -72,50 +79,45 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	}, []);
 
 	const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
-	const [fetchedLocations, setFetchedLocations] = React.useState<string[]>([]);
+	const [fetchedLocations, setFetchedLocations] = React.useState<
+		LocationType[]
+	>([]);
 
 	useEffect(() => {
 		if (!companyId) {
-			console.log("Current companyId:", companyId);
 			return;
 		}
 		const fetchLocations = async () => {
 			try {
-				console.log("Fetching company locations...");
 				const rawLocations = await getCompanyLocations(companyId);
-				console.log("Raw locations received:", rawLocations);
 
-				const points = rawLocations
-					.map((loc: any) => JSON.parse(loc.locations))
-					.flat();
-				console.log("Parsed location points:", points);
+				const points = rawLocations.map((loc: any) => loc.locations).flat();
 
-				const addresses = await Promise.all(
-					points.map(async (point: any, index: number) => {
-						console.log(`Fetching address for point #${index + 1}:`, point);
+
+				const enrichedLocations = await Promise.all(
+					points.map(async (loc: any, index: number) => {
 						try {
+							const firstPoint = loc.coordinates?.[0];
 							const res = await fetch(
-								`https://nominatim.openstreetmap.org/reverse?format=json&lat=${point.lat}&lon=${point.lng}&zoom=14&addressdetails=1`,
+								`https://nominatim.openstreetmap.org/reverse?format=json&lat=${firstPoint.lat}&lon=${firstPoint.lng}&zoom=14&addressdetails=1`,
 								{ headers: { "User-Agent": "YourAppName/1.0" } }
 							);
 							const data = await res.json();
-							console.log(
-								`Fetched address for (${point.lat}, ${point.lng}):`,
-								data.display_name
-							);
-							return data.display_name || `(${point.lat}, ${point.lng})`;
-						} catch (error) {
-							console.warn(
-								`Failed to fetch address for (${point.lat}, ${point.lng}):`,
-								error
-							);
-							return `(${point.lat}, ${point.lng})`;
+							return {
+								address:
+									data.display_name || `(${firstPoint.lat}, ${firstPoint.lng})`,
+								coordinates: loc.coordinates,
+							};
+						} catch (err) {
+							return {
+								address: `(${loc.coordinates?.[0]?.lat}, ${loc.coordinates?.[0]?.lng})`,
+								coordinates: loc.coordinates,
+							};
 						}
 					})
 				);
 
-				console.log("Final addresses list:", addresses);
-				setFetchedLocations(addresses);
+				setFetchedLocations(enrichedLocations);
 			} catch (err) {
 				console.error("Error loading locations:", err);
 				setFetchedLocations([]);
@@ -190,7 +192,6 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 
 		try {
 			const result = await createUser(formPayload, companyId);
-			console.log("📌 API Response:", result);
 			setFormData({
 				name: "",
 				email: "",
@@ -216,7 +217,6 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	};
 
 	// Filter out empty strings from locations to prevent invalid SelectItem values
-	console.log("Rendering with fetchedLocations:", fetchedLocations);
 	return (
 		<Drawer direction="right">
 			<DrawerTrigger asChild>
@@ -421,13 +421,11 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 								</SelectTrigger>
 
 								<SelectContent>
-									{fetchedLocations
-										.filter((location) => location && location.trim() !== "")
-										.map((location, index) => (
-											<SelectItem key={index} value={location}>
-												{location}
-											</SelectItem>
-										))}
+									{fetchedLocations.map((locationObj, index) => (
+										<SelectItem key={index} value={locationObj.address}>
+											{locationObj.address}
+										</SelectItem>
+									))}
 								</SelectContent>
 							</Select>
 						</div>

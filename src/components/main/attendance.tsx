@@ -90,11 +90,6 @@ export function Attendance() {
 				attendanceStats: {},
 			};
 
-			// ✅ Debugging: Log responses
-			console.log("Fetched Users:", users);
-			console.log("Fetched Leaves:", leaveData);
-			console.log("Fetched User Stats:", userStats);
-
 			// ✅ Combine Data Safely
 			const exportData = users.map(
 				(user: {
@@ -221,7 +216,6 @@ export function Attendance() {
 
 				// ✅ Fetch Active vs Inactive Users
 				const userStats = await getUserActivityStats(validCompanyId);
-				console.log("📌 API Response:", userStats); // Debugging
 
 				if (userStats) {
 					setActiveUsers(userStats.activeUsers || 0);
@@ -250,7 +244,6 @@ export function Attendance() {
 
 				// Fetch Total Requests
 				const companyRequests = await getCompanyRequests(validCompanyId);
-				console.log("📌 API Response:", companyRequests);
 				setCompanyRequests(companyRequests.requests || []);
 
 				//✅ Fetch Leave Requests for the Company

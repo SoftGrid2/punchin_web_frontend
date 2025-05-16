@@ -18,7 +18,12 @@ import { Textarea } from "@/components/ui/utilitycomponents/textarea";
 import { cn } from "@/lib/utils";
 import GoogleMapComponent from "@/components/google-map/googleMap";
 import LocationDisplay from "@/components/google-map/LocationDisplay";
-import { companyProfile, saveCompanyLocation } from "utils/api";
+import {
+	companyProfile,
+	saveCompanyLocation,
+	getCompanyProfile,
+	updatedCompanyProfile,
+} from "utils/api";
 import { useRouter } from "next/navigation";
 // Company types data
 const companyTypes = [
@@ -34,6 +39,11 @@ export interface GoogleMapComponentProps {
 	onShapeComplete: (coordinates: google.maps.LatLngLiteral[]) => void;
 	isDrawing: boolean;
 }
+
+type CompanyLocationType = {
+	coordinates: google.maps.LatLngLiteral[];
+	address: string;
+};
 export default function CompanyRegistration() {
 	const searchParams = useSearchParams();
 	const router = useRouter();
@@ -53,7 +63,7 @@ export default function CompanyRegistration() {
 		logo: "" as string | File,
 		companyType: "",
 		documents: undefined as FileList | undefined,
-		locations: [] as string[],
+		locations: [] as CompanyLocationType[],
 	});
 	const [branchCount, setBranchCount] = useState<number>(0);
 	const companyIdFromURL = searchParams.get("companyId") || "";
@@ -108,43 +118,6 @@ export default function CompanyRegistration() {
 			companyId: companyIdFromURL || "",
 		};
 
-		// ✅ Prepare FormData correctly
-		const formData = new FormData();
-
-		// Append files
-		if (logoFile) formData.append("logo", logoFile);
-		if (
-			updatedCompanyDetails.documents &&
-			updatedCompanyDetails.documents.length > 0
-		) {
-			Array.from(updatedCompanyDetails.documents).forEach((file) => {
-				formData.append("documents", file);
-			});
-		}
-
-		// Append all other fields, ensuring `companyId` is included
-		Object.keys(updatedCompanyDetails).forEach((key) => {
-			if (
-				updatedCompanyDetails[key as keyof typeof updatedCompanyDetails] !==
-					null &&
-				updatedCompanyDetails[key as keyof typeof updatedCompanyDetails] !==
-					undefined
-			) {
-				formData.append(
-					key,
-					String(
-						updatedCompanyDetails[key as keyof typeof updatedCompanyDetails]
-					)
-				);
-			}
-		});
-
-		// 🔍 Debug FormData contents before sending
-		console.log("🔹 FormData before submission:");
-		for (let [key, value] of formData.entries()) {
-			console.log(`🔹 ${key}:`, value);
-		}
-
 		try {
 			const token = Cookies.get("token");
 			if (!token) {
@@ -152,11 +125,11 @@ export default function CompanyRegistration() {
 				return;
 			}
 
-			// ✅ Ensure the API call is correctly structured
+			// Call your API function with updated details and files
 			const response = await companyProfile(
 				logoFile,
-				companyDetails.documents || null,
-				companyDetails
+				updatedCompanyDetails.documents || null,
+				updatedCompanyDetails
 			);
 
 			if (!response) {
@@ -164,7 +137,6 @@ export default function CompanyRegistration() {
 				return;
 			}
 
-			console.log("✅ Profile Created Successfully:", response);
 			setStep(2); // Move to next step
 		} catch (error) {
 			console.error("❌ Error uploading files & submitting profile:", error);
@@ -183,31 +155,45 @@ export default function CompanyRegistration() {
 				return false;
 			}
 
-			// Ensure locations are saved first before submitting the profile
+			// Step 1: Get existing company profile
+			const existingProfile = await getCompanyProfile(companyDetails.companyId);
+			if (!existingProfile || !existingProfile.companyId) {
+				console.error("❌ Failed to fetch existing company profile.");
+				setIsSubmitting(false);
+				return false;
+			}
+
+
+			// Step 2: Save updated locations
 			const locationSaveResponse = await saveCompanyLocation(
 				companyDetails.companyId,
-				companyDetails.locations // Array of locations to be saved
+				companyDetails.locations // New locations array
 			);
+
 			if (!locationSaveResponse) {
 				console.error("❌ Failed to save company location.");
 				setIsSubmitting(false);
 				return false;
 			}
 
-			console.log("✅ Location saved successfully!");
 
-			// Submit company profile after locations have been saved
-			const response = await companyProfile(
-				logoFile,
-				companyDetails.documents || null,
-				{ ...companyDetails, companyIdFromURL }
+			// Step 3: Merge updated data into profile
+			const updatedProfileData = {
+				...existingProfile,
+				...companyDetails, // Merge updated fields
+				companyIdFromURL, // Ensure URL ID is passed
+				locations: companyDetails.locations, // Updated locations
+			};
+
+			// Step 4: Submit updated profile
+			const response = await updatedCompanyProfile(
+				companyDetails.companyId,
+				updatedProfileData
 			);
 
-			// Validate response
 			if (
 				!response ||
 				!response.profile ||
-				!response.profile.companyId ||
 				typeof response.profile.companyId !== "string"
 			) {
 				console.error(
@@ -218,20 +204,19 @@ export default function CompanyRegistration() {
 				return false;
 			}
 
+			// Step 5: Redirect to success page
 			const companyId = response.profile.companyId;
 			const companyName =
 				response.profile.companyName || companyDetails.companyName || "Company";
 
-			// Proceed to success page
 			const successUrl = `/success?companyId=${encodeURIComponent(
 				companyId
 			)}&companyName=${encodeURIComponent(companyName)}`;
-			console.log("✅ Redirecting to:", successUrl);
 			router.push(successUrl);
 
 			return true;
 		} catch (error) {
-			console.error("❌ Error uploading files & submitting profile:", error);
+			console.error("❌ Error during profile update:", error);
 			setIsSubmitting(false);
 			return false;
 		}
@@ -249,56 +234,67 @@ export default function CompanyRegistration() {
 	const handleShapeComplete = useCallback(
 		async (coordinates: google.maps.LatLngLiteral[]) => {
 			if (!companyDetails.companyId) return;
-			if (typeof setIsDrawing === "function") {
-				setIsDrawing(false);
-			}
-
-			// Save location when the shape is completed
-			const result = await saveCompanyLocation(
-				companyDetails.companyId,
-				coordinates
-			);
-			if (!result) {
-				console.error("❌ Location save failed");
-				return false; // Return false to indicate failure
-			}
-
-			console.log("✅ Location saved:", result);
+			if (typeof setIsDrawing === "function") setIsDrawing(false);
 
 			const geocoder = new google.maps.Geocoder();
-			geocoder.geocode({ location: coordinates[0] }, (results, status) => {
-				if (status === "OK" && results && results.length > 0) {
-					const locationName = results[0].formatted_address;
+			geocoder.geocode(
+				{ location: coordinates[0] },
+				async (results, status) => {
+					if (status === "OK" && results && results.length > 0) {
+						const locationName = results[0].formatted_address;
 
-					if (!selectedCoordinates.length) {
-						// ✅ First location is the default company location
-						setSelectedCoordinates(coordinates);
-						setSelectedLocation(locationName);
-					} else {
-						// ✅ Find next available branch slot
-						const branchIndex = branchLocations.findIndex((loc) => loc === "");
-						if (branchIndex !== -1) {
-							setBranchCoordinates((prev) => {
-								const newCoordinates = [...prev];
-								newCoordinates[branchIndex] = coordinates;
-								return newCoordinates;
-							});
+						const locationPayload = {
+							coordinates, // google.maps.LatLngLiteral[]
+							address: locationName,
+						};
 
-							setBranchLocations((prev) => {
-								const newLocations = [...prev];
-								newLocations[branchIndex] = locationName;
-								return newLocations;
-							});
+						// Save to backend
+						const result = await saveCompanyLocation(
+							companyDetails.companyId,
+							[locationPayload] // pass as an array of shape objects
+						);
+
+						if (!result) {
+							console.error("❌ Location save failed");
+							return false;
 						}
+
+						// Update frontend state
+						setCompanyDetails((prev) => ({
+							...prev,
+							locations: [...(prev.locations || []), locationPayload],
+						}));
+
+						if (!selectedCoordinates.length) {
+							setSelectedCoordinates(coordinates);
+							setSelectedLocation(locationName);
+						} else {
+							const branchIndex = branchLocations.findIndex(
+								(loc) => loc === ""
+							);
+							if (branchIndex !== -1) {
+								setBranchCoordinates((prev) => {
+									const updated = [...prev];
+									updated[branchIndex] = coordinates;
+									return updated;
+								});
+
+								setBranchLocations((prev) => {
+									const updated = [...prev];
+									updated[branchIndex] = locationName;
+									return updated;
+								});
+							}
+						}
+
+						setIsDrawing(false);
+					} else {
+						console.error("❌ Geocoding failed:", status);
 					}
-
-					setIsDrawing(false);
-				} else {
-					console.error("❌ Geocoding failed:", status);
 				}
-			});
+			);
 
-			return true; // Return true to indicate success
+			return true;
 		},
 		[companyDetails.companyId, selectedCoordinates, branchLocations]
 	);
@@ -313,7 +309,6 @@ export default function CompanyRegistration() {
 
 	useEffect(() => {
 		if (companyIdFromURL) {
-			console.log("✅ Extracted Company ID:", companyIdFromURL);
 			setCompanyDetails((prev) => ({
 				...prev,
 				companyId: companyIdFromURL,
@@ -323,7 +318,6 @@ export default function CompanyRegistration() {
 		if (companyNameFromURL) {
 			// Decode URI component in case of spaces or special characters
 			const decodedCompanyName = decodeURIComponent(companyNameFromURL);
-			console.log("✅ Extracted Company Name:", decodedCompanyName);
 
 			setCompanyDetails((prev) => ({
 				...prev,

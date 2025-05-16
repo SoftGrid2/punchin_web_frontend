@@ -41,6 +41,7 @@ interface ChartsGridProps {
 		status: string;
 	}[];
 }
+  
 
 const ChartsGrid: React.FC<ChartsGridProps> = ({
 	attendanceStats,
