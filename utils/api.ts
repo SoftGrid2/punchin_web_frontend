@@ -493,8 +493,7 @@ export interface UpdateCompanyProfileData {
 
 export const updateCompanyProfile = async (
 	companyId: string,
-	logoFile: File | null,
-	p0: FileList | null,
+
 	data: UpdateCompanyProfileData,
 	token: string
 ): Promise<any> => {
