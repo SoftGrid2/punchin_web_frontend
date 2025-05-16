@@ -73,10 +73,7 @@ export function EmployeeDashboard() {
 				attendanceStats: {},
 			};
 
-			// ✅ Debugging: Log responses
-			console.log("Fetched Users:", users);
-			console.log("Fetched Leaves:", leaveData);
-			console.log("Fetched User Stats:", userStats);
+			
 
 			// ✅ Combine Data Safely
 			const exportData = users.map(
@@ -221,7 +218,6 @@ export function EmployeeDashboard() {
 
 				// ✅ Fetch Active vs Inactive Users
 				const userStats = await getUserActivityStats(validCompanyId);
-				console.log("📌 API Response:", userStats);
 
 				if (userStats) {
 					setActiveUsers(userStats.activeUsers || 0);
@@ -250,12 +246,10 @@ export function EmployeeDashboard() {
 
 				// ✅ Fetch Total Requests
 				const companyRequests = await getCompanyRequests(validCompanyId);
-				console.log("📌 API Response:", companyRequests);
 				setCompanyRequests(companyRequests.requests || []);
 
 				// ✅ Fetch Leave Requests for the Company
 				const leaveRequests = await getCompanyLeaveRequests(validCompanyId);
-				console.log("leave request", leaveRequests);
 				setLeaveRequests(leaveRequests.requests || []);
 			} catch (error) {
 				console.error("Error fetching stats & daily attendance:", error);

@@ -47,6 +47,7 @@ export default function EditCompanyDialog({
 		branch: "",
 		email: "",
 	});
+	const [submitError, setSubmitError] = useState("");
 
 	const [loading, setLoading] = useState(false);
 	const [companyId, setCompanyId] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export default function EditCompanyDialog({
 	const handleSubmit = async () => {
 		if (!companyId || !token) return;
 		setLoading(true);
+		setSubmitError(""); // Clear previous error on submit
 
 		try {
 			const formDataToSend = new FormData();
@@ -92,7 +94,7 @@ export default function EditCompanyDialog({
 			await updateCompanyProfile(companyId, formDataToSend, token);
 		} catch (error) {
 			console.error("❌ Error updating company:", error);
-			alert("❌ Failed to update company details.");
+			setSubmitError("Failed to update company details. Please try again.");
 		} finally {
 			setLoading(false);
 		}
