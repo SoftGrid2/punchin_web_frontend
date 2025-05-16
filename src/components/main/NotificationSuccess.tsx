@@ -95,10 +95,10 @@ const NotificationSuccess: React.FC<NotificationSuccessProps> = ({
 
 				{/* Success Message */}
 				<div className="text-center mb-8">
-					<h2 className="text-xl font-medium text-green-600 mb-3">
+					<h2 className="text-xl font-medium text-indigo-600 mb-3">
 						Company Registered Successfully!
 					</h2>
-					<p className="text-gray-600">
+					<p className="text-indigo-600">
 						<strong>{companyName}</strong> has been registered successfully.
 					</p>
 				</div>
@@ -106,7 +106,7 @@ const NotificationSuccess: React.FC<NotificationSuccessProps> = ({
 				{/* Done Button */}
 				<button
 					onClick={handleDone}
-					className="w-full p-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors">
+					className="w-full p-3 text-indigo-600 text-white rounded-lg font-medium hover:text-indigo-700 transition-colors">
 					Done
 				</button>
 			</div>
