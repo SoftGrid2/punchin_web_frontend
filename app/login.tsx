@@ -116,7 +116,7 @@ export default function Login() {
 					{/* Login Button */}
 					<button
 						type="submit"
-						className={`w-full text-white py-3 rounded-lg font-medium transition-colors ${
+						className={`w-full text-white py-3 rounded-lg cursor cursor-pointer font-medium transition-colors ${
 							status === "pending"
 								? "bg-gray-400 cursor-not-allowed"
 								: "bg-indigo-700 hover:bg-indigo-800"
