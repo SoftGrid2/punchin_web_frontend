@@ -46,7 +46,7 @@ function AttendancePieChart({
 	];
 
 	return (
-		<div className="relative flex items-center justify-center w-full -mt-20 h-[300px] sm:h-[400px]">
+		<div className="relative flex items-center justify-center w-full  h-[300px] ">
 			<PieChart series={series} width={300} height={300} />
 			<div className="absolute flex flex-col items-center"></div>
 		</div>
