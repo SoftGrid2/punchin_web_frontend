@@ -23,7 +23,11 @@ import {
 import { Button } from "./button";
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "./drawer";
 import { Input } from "./input";
-import { createUser, getCompanyLocations } from "../../../utils/api";
+import {
+	createUser,
+	getCompanyLocations,
+	getCompanyProfile,
+} from "../../../utils/api";
 import {
 	Select,
 	SelectTrigger,
@@ -89,28 +93,37 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		}
 		const fetchLocations = async () => {
 			try {
-				const rawLocations = await getCompanyLocations(companyId);
-
-				const points = rawLocations.map((loc: any) => loc.locations).flat();
-
+				const companyData = await getCompanyProfile(companyId);
+				if (!companyData || !Array.isArray(companyData.locations)) {
+					console.error("❌ No locations found in company data.");
+					setFetchedLocations([]);
+					return;
+				}
 
 				const enrichedLocations = await Promise.all(
-					points.map(async (loc: any, index: number) => {
+					companyData.locations.map(async (loc: any) => {
+						const coord = loc.coordinates?.[0];
+						if (!coord?.lat || !coord?.lng) {
+							return {
+								address: "(No coordinates)",
+								coordinates: loc.coordinates,
+							};
+						}
+
 						try {
-							const firstPoint = loc.coordinates?.[0];
 							const res = await fetch(
-								`https://nominatim.openstreetmap.org/reverse?format=json&lat=${firstPoint.lat}&lon=${firstPoint.lng}&zoom=14&addressdetails=1`,
-								{ headers: { "User-Agent": "YourAppName/1.0" } }
+								`https://nominatim.openstreetmap.org/reverse?format=json&lat=${coord.lat}&lon=${coord.lng}&zoom=14&addressdetails=1`,
+								{ headers: { "User-Agent": "PunchIn/1.0" } }
 							);
 							const data = await res.json();
 							return {
-								address:
-									data.display_name || `(${firstPoint.lat}, ${firstPoint.lng})`,
+								address: data.display_name || `(${coord.lat}, ${coord.lng})`,
 								coordinates: loc.coordinates,
 							};
 						} catch (err) {
+							console.warn("⚠️ Reverse geocoding failed:", err);
 							return {
-								address: `(${loc.coordinates?.[0]?.lat}, ${loc.coordinates?.[0]?.lng})`,
+								address: `(${coord.lat}, ${coord.lng})`,
 								coordinates: loc.coordinates,
 							};
 						}
@@ -119,7 +132,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 
 				setFetchedLocations(enrichedLocations);
 			} catch (err) {
-				console.error("Error loading locations:", err);
+				console.error("❌ Error fetching company profile or locations:", err);
 				setFetchedLocations([]);
 			}
 		};
