@@ -305,6 +305,29 @@ export default function CompanyRegistration() {
 		});
 	};
 
+	const fetchCityState = async (pincode: string) => {
+		try {
+			const res = await fetch(
+				`https://api.postalpincode.in/pincode/${pincode}`
+			);
+			const data = await res.json();
+
+			if (data[0].Status === "Success" && data[0].PostOffice.length > 0) {
+				const place = data[0].PostOffice[0];
+				return {
+					city: place.District,
+					state: place.State,
+				};
+			} else {
+				throw new Error("No location found");
+			}
+		} catch (err) {
+			console.error("Error fetching city/state:", err);
+			return { city: "", state: "" };
+		}
+	};
+	
+
 	useEffect(() => {
 		if (companyIdFromURL) {
 			setCompanyDetails((prev) => ({
@@ -495,17 +518,24 @@ export default function CompanyRegistration() {
 
 						<div>
 							<label className="text-sm font-medium text-gray-700">
-								Zip Code
+								Pin Code
 							</label>
 							<Input
-								placeholder="Enter zip code"
+								placeholder="Enter pincode"
 								value={companyDetails.zipCode}
-								onChange={(e) =>
-									setCompanyDetails({
-										...companyDetails,
-										zipCode: e.target.value,
-									})
-								}
+								onChange={async (e) => {
+									const zip = e.target.value;
+									setCompanyDetails({ ...companyDetails, zipCode: zip });
+
+									if (zip.length === 6) {
+										const { city, state } = await fetchCityState(zip);
+										setCompanyDetails((prev) => ({
+											...prev,
+											city,
+											state,
+										}));
+									}
+								}}
 							/>
 						</div>
 
