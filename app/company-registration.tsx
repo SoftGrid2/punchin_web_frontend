@@ -163,7 +163,6 @@ export default function CompanyRegistration() {
 				return false;
 			}
 
-
 			// Step 2: Save updated locations
 			const locationSaveResponse = await saveCompanyLocation(
 				companyDetails.companyId,
@@ -175,7 +174,6 @@ export default function CompanyRegistration() {
 				setIsSubmitting(false);
 				return false;
 			}
-
 
 			// Step 3: Merge updated data into profile
 			const updatedProfileData = {
@@ -644,7 +642,7 @@ export default function CompanyRegistration() {
 					</form>
 				</Card>
 			) : (
-				<Card className="max-w-4xl mx-auto p-6">
+				<Card className="max-w-4xl  mx-auto p-6">
 					<h1 className="text-2xl font-semibold text-indigo-600 mb-6">
 						Add New Business Zone
 					</h1>
@@ -718,12 +716,15 @@ export default function CompanyRegistration() {
 
 					{/* Map Component */}
 					<div className="w-full h-[400px] bg-gray-100 rounded-lg mb-6">
-						<GoogleMapComponent onShapeComplete={handleShapeComplete} />
+						<GoogleMapComponent
+							onShapeComplete={handleShapeComplete}
+							selectedBranchCount={branchCount}
+						/>{" "}
 					</div>
 
 					<div className="flex justify-end gap-4">
 						<Button variant="outline" onClick={() => setStep(1)}>
-							Reset
+							Reset Profile
 						</Button>
 						<Button
 							className="bg-indigo-600 hover:bg-indigo-700"

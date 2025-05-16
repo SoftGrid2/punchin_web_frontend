@@ -13,6 +13,8 @@ const NotificationSuccess: React.FC<NotificationSuccessProps> = ({
 	companyName,
 }) => {
 	const router = useRouter();
+	const getQueryParams = useUserStore((state) => state.getQueryParams);
+
 	const shapes = [
 		{ x: -40, y: -40, size: 15, shape: "circle" },
 		{ x: 50, y: -60, size: 20, shape: "square" },
@@ -25,9 +27,8 @@ const NotificationSuccess: React.FC<NotificationSuccessProps> = ({
 		{ x: -30, y: 70, size: 12, shape: "circle" },
 		{ x: 80, y: 40, size: 14, shape: "square" },
 	];
+
 	const handleDone = () => {
-		const router = useRouter();
-		const getQueryParams = useUserStore((state) => state.getQueryParams);
 		const queryParams = getQueryParams();
 		router.push(`/dashboard${queryParams}`);
 	};

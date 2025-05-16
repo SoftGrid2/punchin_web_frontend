@@ -8,7 +8,7 @@ import {
 	StandaloneSearchBox,
 	LoadScript,
 } from "@react-google-maps/api";
-import { Search } from "lucide-react"; // ✅ Import a search icon from Lucide or use any icon library
+import { Search } from "lucide-react";
 
 const containerStyle: React.CSSProperties = {
 	width: "100%",
@@ -26,6 +26,7 @@ interface GoogleMapComponentProps {
 		coordinates: google.maps.LatLngLiteral[],
 		shapeType: string
 	) => void;
+	selectedBranchCount: number;
 }
 <LoadScript
 	googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""}
@@ -33,6 +34,7 @@ interface GoogleMapComponentProps {
 
 export default function GoogleMapComponent({
 	onShapeComplete,
+	selectedBranchCount,
 }: GoogleMapComponentProps) {
 	const { isLoaded } = useJsApiLoader({
 		id: "google-map-script",
@@ -47,55 +49,66 @@ export default function GoogleMapComponent({
 	const [showSearch, setShowSearch] = useState(false); // ✅ State to toggle search input
 	const searchBoxRef = useRef<google.maps.places.SearchBox | null>(null);
 	const searchContainerRef = useRef<HTMLDivElement | null>(null);
+	const [drawnPolygons, setDrawnPolygons] = useState<google.maps.Polygon[]>([]);
+	const drawingManagerRef = useRef<google.maps.drawing.DrawingManager | null>(
+		null
+	);
 
 	useEffect(() => {
-		if (map) {
-			const drawingManager = new google.maps.drawing.DrawingManager({
-				drawingMode: google.maps.drawing.OverlayType.POLYGON,
-				drawingControl: true,
-				drawingControlOptions: {
-					position: google.maps.ControlPosition.TOP_CENTER,
-					drawingModes: [google.maps.drawing.OverlayType.POLYGON],
-				},
-			});
+		if (!map) return;
 
-			drawingManager.setMap(map);
-			google.maps.event.addListener(
-				drawingManager,
-				"overlaycomplete",
-				(event: google.maps.drawing.OverlayCompleteEvent) => {
-					if (event.type === google.maps.drawing.OverlayType.POLYGON) {
-						const polygon = event.overlay as google.maps.Polygon;
-						const shapeCoordinates = polygon
-							.getPath()
-							.getArray()
-							.map((latLng: google.maps.LatLng) => ({
-								lat: latLng.lat(),
-								lng: latLng.lng(),
-							}));
+		const drawingManager = new google.maps.drawing.DrawingManager({
+			drawingMode: google.maps.drawing.OverlayType.POLYGON,
+			drawingControl: true,
+			drawingControlOptions: {
+				position: google.maps.ControlPosition.TOP_CENTER,
+				drawingModes: [google.maps.drawing.OverlayType.POLYGON],
+			},
+		});
 
-						setPolygonPath(shapeCoordinates);
-						onShapeComplete(shapeCoordinates, "polygon");
-					}
+		drawingManager.setMap(map);
+		drawingManagerRef.current = drawingManager;
+
+		const listener = google.maps.event.addListener(
+			drawingManager,
+			"overlaycomplete",
+			(event: google.maps.drawing.OverlayCompleteEvent) => {
+				if (event.type === google.maps.drawing.OverlayType.POLYGON) {
+					const polygon = event.overlay as google.maps.Polygon;
+
+					// Convert to LatLngLiteral[]
+					const shapeCoordinates = polygon
+						.getPath()
+						.getArray()
+						.map((latLng) => ({
+							lat: latLng.lat(),
+							lng: latLng.lng(),
+						}));
+
+					// Add polygon to state
+					setDrawnPolygons((prev) => {
+						const updated = [...prev, polygon];
+
+						// Stop drawing if reached the branch limit
+						if (updated.length >= selectedBranchCount && drawingManager) {
+							drawingManager.setDrawingMode(null); // Disable drawing
+						}
+
+						return updated;
+					});
+
+					// Send coordinates to parent
+					onShapeComplete(shapeCoordinates, "polygon");
 				}
-			);
-		}
-
-		// ✅ Close search box when clicking outside
-		const handleClickOutside = (event: MouseEvent) => {
-			if (
-				searchContainerRef.current &&
-				!searchContainerRef.current.contains(event.target as Node)
-			) {
-				setShowSearch(false);
 			}
-		};
-		document.addEventListener("mousedown", handleClickOutside);
+		);
 
+		// Cleanup
 		return () => {
-			document.removeEventListener("mousedown", handleClickOutside);
+			drawingManager.setMap(null);
+			google.maps.event.removeListener(listener);
 		};
-	}, [map, onShapeComplete]);
+	}, [map, selectedBranchCount, onShapeComplete]);
 
 	const onLoad = (map: google.maps.Map) => {
 		setMap(map);
@@ -119,6 +132,19 @@ export default function GoogleMapComponent({
 					map.panTo(newCenter);
 				}
 			}
+		}
+	};
+
+	const handleResetPolygons = () => {
+		// Remove polygons from map
+		drawnPolygons.forEach((polygon) => polygon.setMap(null));
+		setDrawnPolygons([]);
+
+		// Re-enable drawing if it was disabled
+		if (drawingManagerRef.current) {
+			drawingManagerRef.current.setDrawingMode(
+				google.maps.drawing.OverlayType.POLYGON
+			);
 		}
 	};
 
@@ -155,7 +181,7 @@ export default function GoogleMapComponent({
 					<button
 						onClick={() => setShowSearch(true)}
 						className="p-2 bg-white rounded-full shadow-md hover:bg-gray-100">
-						<Search size={20} />
+						<Search size={20}>Search</Search>
 					</button>
 				)}
 			</div>
@@ -167,13 +193,25 @@ export default function GoogleMapComponent({
 				zoom={50}
 				onLoad={onLoad}
 				onUnmount={onUnmount}>
-				{polygonPath.length > 0 && (
+				{drawnPolygons.map((polygon, index) => (
 					<Polygon
-						paths={polygonPath}
+						key={index}
+						paths={polygon
+							.getPath()
+							.getArray()
+							.map((latLng) => ({
+								lat: latLng.lat(),
+								lng: latLng.lng(),
+							}))}
 						options={{ fillColor: "#FF0000", fillOpacity: 0.35 }}
 					/>
-				)}
+				))}
 			</GoogleMap>
+			<button
+				onClick={handleResetPolygons}
+				className="absolute bottom-4 left-4 z-10 bg-indigo-600 px-4 py-2 rounded shadow text-white  hover:bg-indigo-700">
+				Reset Location
+			</button>
 		</div>
 	);
 }
