@@ -94,6 +94,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		const fetchLocations = async () => {
 			try {
 				const companyData = await getCompanyProfile(companyId);
+				console.log("Fetching Company Data:", companyData);
 				if (!companyData || !Array.isArray(companyData.locations)) {
 					console.error("❌ No locations found in company data.");
 					setFetchedLocations([]);
@@ -442,6 +443,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 								</SelectContent>
 							</Select>
 						</div>
+
 						{/* Password */}
 						<div className="space-y-2">
 							<label className="flex items-center gap-2 font-medium">
