@@ -44,19 +44,21 @@ export default function VerifyOtp() {
 	// Handle Resend OTP
 	const handleResendOtp = async () => {
 		if (!email) {
-			setError("Email not found.");
+			setError("Email is required."); // Show inline error
 			return;
 		}
 		try {
+			setError(""); // Clear previous error
 			setLoading(true);
-			await resendOtp(email); // Call the resend OTP API
-			alert("OTP sent again. Please check your email.");
+			await resendOtp(email);
+			setSuccessMessage("OTP sent again. Please check your email.");
 		} catch (err) {
 			setError("Failed to resend OTP. Please try again.");
 		} finally {
 			setLoading(false);
 		}
 	};
+	
 
 	return (
 		<div className="flex items-center justify-center h-screen bg-gray-100">
@@ -111,3 +113,7 @@ export default function VerifyOtp() {
 		</div>
 	);
 }
+function setSuccessMessage(arg0: string) {
+	throw new Error("Function not implemented.");
+}
+

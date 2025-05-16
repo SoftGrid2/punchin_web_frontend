@@ -18,11 +18,15 @@ import {
 	Building2,
 	MapIcon,
 	ChevronDown,
+	Locate,
+	LucideSend,
+	GlobeLock,
 } from "lucide-react";
 
 import { Button } from "./button";
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "./drawer";
 import { Input } from "./input";
+import { useState } from "react";
 import {
 	createUser,
 	getCompanyLocations,
@@ -86,6 +90,8 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	const [fetchedLocations, setFetchedLocations] = React.useState<
 		LocationType[]
 	>([]);
+	const [passwordError, setPasswordError] = useState("");
+	const [submitError, setSubmitError] = useState("");
 
 	useEffect(() => {
 		if (!companyId) {
@@ -94,7 +100,6 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		const fetchLocations = async () => {
 			try {
 				const companyData = await getCompanyProfile(companyId);
-				console.log("Fetching Company Data:", companyData);
 				if (!companyData || !Array.isArray(companyData.locations)) {
 					console.error("❌ No locations found in company data.");
 					setFetchedLocations([]);
@@ -149,12 +154,17 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		const formattedValue = type === "time" ? value.slice(0, 5) : value;
 		setFormData((prev) => ({ ...prev, [name]: formattedValue }));
 	};
+	const timeOptions = [];
 
-	const timeOptions = Array.from({ length: 24 * 4 }, (_, i) => {
-		const hour = String(Math.floor(i / 4)).padStart(2, "0");
-		const minute = String((i % 4) * 15).padStart(2, "0");
-		return `${hour}:${minute}`;
-	});
+	for (let hour = 0; hour < 24; hour++) {
+		for (let minutes = 0; minutes < 60; minutes += 30) {
+			const ampm = hour >= 12 ? "PM" : "AM";
+			const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+			const displayMinutes = minutes === 0 ? "00" : minutes;
+			const timeLabel = `${displayHour}:${displayMinutes} ${ampm}`;
+			timeOptions.push(timeLabel);
+		}
+	}
 
 	// Handle File Upload
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -171,10 +181,11 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		e.preventDefault();
 
 		if (formData.password !== formData.confirmPassword) {
-			alert("Passwords do not match!");
+			setPasswordError("Passwords do not match");
 			return;
 		}
 
+		setPasswordError("");
 		const formPayload = new FormData();
 		if (formData.profileImage) {
 			formPayload.append("profileImage", formData.profileImage);
@@ -198,10 +209,12 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		const passwordRegex =
 			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 		if (!passwordRegex.test(formData.password)) {
-			alert(
-				"Password must be at least 6 characters long and include one uppercase letter, one lowercase letter, one number, and one special character."
+			setPasswordError(
+				"Password must be at least 6 characters and include uppercase, lowercase, number, and special character."
 			);
 			return;
+		} else {
+			setPasswordError(""); // Clear previous error if valid
 		}
 
 		try {
@@ -224,9 +237,10 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 				documents: [],
 			});
 			setPreviewUrl(null);
+			setSubmitError(""); // Clear error on success
 		} catch (error) {
 			console.error("Error creating user:", error);
-			alert("Failed to create user. Please try again.");
+			setSubmitError("Failed to create user. Please try again.");
 		}
 	};
 
@@ -238,7 +252,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 					Add New Employee
 				</Button>
 			</DrawerTrigger>
-			<DrawerContent className="h-full w-full sm:max-w-md p-0 rounded-none">
+			<DrawerContent className="h-full w-full sm:max-w-md  border border-gray-300 p-0 rounded-none">
 				<div className="flex flex-col h-full">
 					{/* Header */}
 					<div className="bg-indigo-600 text-white p-4 flex justify-between items-center">
@@ -251,7 +265,9 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 					{/* Form Content */}
 					<form
 						onSubmit={handleSubmit}
-						className="flex-1 overflow-auto p-6 space-y-6">
+						className={`space-y-4  overflow-auto border rounded p-4 ${
+							submitError ? "border-red-500" : "border-gray-300"
+						}`}>
 						{/* Profile Image Upload */}
 						<div className="flex justify-center">
 							<label className="cursor-pointer">
@@ -261,7 +277,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 									className="hidden"
 									onChange={handleFileChange}
 								/>
-								<div className="h-24 w-24 bg-indigo-100 border-4 border-indigo-100 rounded-full overflow-hidden flex items-center justify-center">
+								<div className="h-36 w-36 bg-indigo-100 border-4 border-indigo-100 rounded-full overflow-hidden flex items-center justify-center">
 									{previewUrl ? (
 										<Image
 											src={previewUrl}
@@ -275,7 +291,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 							</label>
 						</div>
 						{/* Name */}
-						<div className="space-y-2">
+						<div className="space-y-2 mt-16">
 							<label className="flex items-center gap-2 font-medium">
 								<User className="h-5 w-5 text-gray-700" /> Employee Name
 							</label>
@@ -366,7 +382,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 										onChange={(e) =>
 											setFormData({ ...formData, startTime: e.target.value })
 										}
-										className="appearance-none w-full border border-gray-300 rounded-lg px-2 pr-10 py-2 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+										className="appearance-none w-full border border-gray-300 rounded-lg px-2 pr-10 py-1.5 text-gray-700 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
 										{timeOptions.map((time) => (
 											<option key={time} value={time}>
 												{time}
@@ -374,8 +390,8 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 										))}
 									</select>
 									{/* Custom dropdown arrow */}
-									<span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm pointer-events-none">
-										<ChevronDown className="h-4 w-4" />
+									<span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-xs pointer-events-none">
+										<ChevronDown className="h-3 w-3" />
 									</span>
 								</div>
 							</div>
@@ -391,7 +407,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 										onChange={(e) =>
 											setFormData({ ...formData, endTime: e.target.value })
 										}
-										className="appearance-none w-full border border-gray-300 rounded-lg px-2 pr-10 py-2 text-gray-700 bg-white  focus:outline-none focus:ring-2 focus:ring-indigo-500">
+										className="appearance-none w-full border border-gray-300 rounded-lg px-2 pr-10 py-1.5 text-gray-700 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
 										{timeOptions.map((time) => (
 											<option key={time} value={time}>
 												{time}
@@ -399,8 +415,8 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 										))}
 									</select>
 									{/* Custom dropdown arrow */}
-									<span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm pointer-events-none">
-										<ChevronDown className="h-4 w-4" />
+									<span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-xs pointer-events-none">
+										<ChevronDown className="h-3 w-3" />
 									</span>
 								</div>
 							</div>
@@ -409,10 +425,12 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 						{/* Number of Leaves */}
 						<div className="space-y-2">
 							<label className="flex items-center gap-2 font-medium">
-								<Check className="h-5 w-5 text-gray-700" /> Number of Leaves
+								<LucideSend className="h-5 w-5 text-gray-700" /> Number of
+								Leaves
 							</label>
 							<Input
 								name="noofLeaves"
+								placeholder="Enter Number of Leaves"
 								type="number"
 								value={formData.noofLeaves}
 								onChange={handleChange}
@@ -423,6 +441,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 						{/* Location */}
 						<div className="space-y-2">
 							<label className="flex items-center gap-2 font-medium">
+								<Locate className="h-5 w-5 text-gray-700" />
 								Select Location
 							</label>
 							<Select
@@ -430,7 +449,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 								onValueChange={(value) =>
 									setFormData({ ...formData, location: value })
 								}>
-								<SelectTrigger className="w-full">
+								<SelectTrigger className="w-full focus:outline-none focus:ring-1 focus:ring-indigo-500">
 									<SelectValue placeholder="Select a location" />
 								</SelectTrigger>
 
@@ -445,63 +464,57 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 						</div>
 
 						{/* Password */}
-						<div className="space-y-2">
-							<label className="flex items-center gap-2 font-medium">
-								<Lock className="h-5 w-5 text-gray-700" /> Password
-							</label>
-							<div className="relative">
+						<form onSubmit={handleSubmit} className="space-y-4">
+							<div className="">
+								<label className="flex items-center gap-2 font-medium">
+									<GlobeLock className="h-5 w-5 text-gray-700" />
+									Password
+								</label>
 								<Input
-									name="password"
-									type={showPassword ? "text" : "password"}
-									placeholder="Abc@123"
+									type="password"
+									className={`w-full  h-12px p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+										passwordError ? "border-red-500" : "border-gray-300"
+									}`}
 									value={formData.password}
-									onChange={handleChange}
-									className="focus-within:ring-2 focus-within:ring-indigo-500 pr-10"
+									onChange={(e) =>
+										setFormData({ ...formData, password: e.target.value })
+									}
 								/>
-								<button
-									type="button"
-									onClick={() => setShowPassword(!showPassword)}
-									className="absolute inset-y-0 right-3 flex items-center">
-									{showPassword ? (
-										<EyeOff className="h-5 w-5 text-gray-600" />
-									) : (
-										<Eye className="h-5 w-5 text-gray-600" />
-									)}
-								</button>
 							</div>
-						</div>
-						{/* Confirm Password */}
-						<div className="space-y-2">
-							<label className="flex items-center gap-2 font-medium">
-								<Lock className="h-5 w-5 text-gray-700" /> Confirm Password
-							</label>
-							<div className="relative">
-								<Input
-									name="confirmPassword"
-									type={showConfirmPassword ? "text" : "password"}
-									placeholder="Confirm Password"
+
+							<div>
+								<label className="flex items-center gap-2 font-medium">
+									<GlobeLock className="h-5 w-5 text-gray-700" />
+									Confirm Password
+								</label>{" "}
+								<input
+									type="password"
+									className={`w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+										passwordError ? "border-red-500" : "border-gray-300"
+									}`}
 									value={formData.confirmPassword}
-									onChange={handleChange}
-									className="focus-within:ring-2 focus-within:ring-indigo-500 pr-10"
+									onChange={(e) =>
+										setFormData({
+											...formData,
+											confirmPassword: e.target.value,
+										})
+									}
 								/>
-								<button
-									type="button"
-									onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-									className="absolute inset-y-0 right-3 flex items-center">
-									{showConfirmPassword ? (
-										<EyeOff className="h-5 w-5 text-gray-600" />
-									) : (
-										<Eye className="h-5 w-5 text-gray-600" />
-									)}
-								</button>
+								{passwordError && (
+									<p className="text-red-500 text-sm mt-1">{passwordError}</p>
+								)}
 							</div>
-						</div>
-						{/* Submit Button */}
-						<Button
-							type="submit"
-							className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
-							Save
-						</Button>
+
+							{/* Submit Button */}
+							<Button
+								type="submit"
+								className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+								Save
+							</Button>
+						</form>
+						{submitError && (
+							<p className="text-red-600 font-medium mb-4">{submitError}</p>
+						)}
 					</form>
 				</div>
 			</DrawerContent>
