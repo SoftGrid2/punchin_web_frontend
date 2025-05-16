@@ -494,7 +494,7 @@ export interface UpdateCompanyProfileData {
 export const updateCompanyProfile = async (
 	companyId: string,
 
-	data: UpdateCompanyProfileData,
+	data: FormData ,
 	token: string
 ): Promise<any> => {
 	try {
