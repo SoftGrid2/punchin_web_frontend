@@ -54,9 +54,6 @@ type LocationType = {
 };
 
 export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
-	const [showPassword, setShowPassword] = React.useState(false);
-	const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
-
 	const [formData, setFormData] = React.useState({
 		name: "",
 		email: "",
@@ -77,6 +74,8 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	const [companyName, setCompanyName] = React.useState<string | undefined>(
 		undefined
 	);
+	const [submitError, setSubmitError] = React.useState<string>("");
+	const [passwordError, setPasswordError] = React.useState<string>("");
 	const companyId = useUserStore((state) => state.companyId);
 	useEffect(() => {
 		const user = getUserFromCookie();
@@ -90,8 +89,6 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	const [fetchedLocations, setFetchedLocations] = React.useState<
 		LocationType[]
 	>([]);
-	const [passwordError, setPasswordError] = useState("");
-	const [submitError, setSubmitError] = useState("");
 
 	useEffect(() => {
 		if (!companyId) {
@@ -185,7 +182,6 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 			return;
 		}
 
-		setPasswordError("");
 		const formPayload = new FormData();
 		if (formData.profileImage) {
 			formPayload.append("profileImage", formData.profileImage);
@@ -202,10 +198,6 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		formPayload.append("department", formData.department);
 		formPayload.append("location", formData.location);
 
-		if (formData.profileImage) {
-			formPayload.append("profileImage", formData.profileImage);
-		}
-
 		const passwordRegex =
 			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 		if (!passwordRegex.test(formData.password)) {
@@ -214,7 +206,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 			);
 			return;
 		} else {
-			setPasswordError(""); // Clear previous error if valid
+			setPasswordError(""); 
 		}
 
 		try {
@@ -237,10 +229,9 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 				documents: [],
 			});
 			setPreviewUrl(null);
-			setSubmitError(""); // Clear error on success
-		} catch (error) {
+		} catch (error: any) {
 			console.error("Error creating user:", error);
-			setSubmitError("Failed to create user. Please try again.");
+			setSubmitError(error?.message || "Something went wrong.");
 		}
 	};
 
@@ -464,58 +455,56 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 						</div>
 
 						{/* Password */}
-						<form onSubmit={handleSubmit} className="space-y-4">
-							<div className="">
-								<label className="flex items-center gap-2 font-medium">
-									<GlobeLock className="h-5 w-5 text-gray-700" />
-									Password
-								</label>
-								<Input
-									type="password"
-									className={`w-full  h-12px p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
-										passwordError ? "border-red-500" : "border-gray-300"
-									}`}
-									value={formData.password}
-									onChange={(e) =>
-										setFormData({ ...formData, password: e.target.value })
-									}
-								/>
-							</div>
+						<div className="">
+							<label className="flex items-center gap-2 font-medium">
+								<GlobeLock className="h-5 w-5 text-gray-700" />
+								Password
+							</label>
+							<Input
+								type="password"
+								className={`w-full  h-12px p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+									passwordError ? "border-red-500" : "border-gray-300"
+								}`}
+								value={formData.password}
+								onChange={(e) =>
+									setFormData({ ...formData, password: e.target.value })
+								}
+							/>
+						</div>
 
-							<div>
-								<label className="flex items-center gap-2 font-medium">
-									<GlobeLock className="h-5 w-5 text-gray-700" />
-									Confirm Password
-								</label>{" "}
-								<input
-									type="password"
-									className={`w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
-										passwordError ? "border-red-500" : "border-gray-300"
-									}`}
-									value={formData.confirmPassword}
-									onChange={(e) =>
-										setFormData({
-											...formData,
-											confirmPassword: e.target.value,
-										})
-									}
-								/>
-								{passwordError && (
-									<p className="text-red-500 text-sm mt-1">{passwordError}</p>
-								)}
-							</div>
+						<div>
+							<label className="flex items-center gap-2 font-medium">
+								<GlobeLock className="h-5 w-5 text-gray-700" />
+								Confirm Password
+							</label>{" "}
+							<input
+								type="password"
+								className={`w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+									passwordError ? "border-red-500" : "border-gray-300"
+								}`}
+								value={formData.confirmPassword}
+								onChange={(e) =>
+									setFormData({
+										...formData,
+										confirmPassword: e.target.value,
+									})
+								}
+							/>
+							{passwordError && (
+								<p className="text-red-500 text-sm mt-1">{passwordError}</p>
+							)}
+						</div>
 
-							{/* Submit Button */}
-							<Button
-								type="submit"
-								className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
-								Save
-							</Button>
-						</form>
-						{submitError && (
-							<p className="text-red-600 font-medium mb-4">{submitError}</p>
-						)}
+						{/* Submit Button */}
+						<Button
+							type="submit"
+							className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+							Save
+						</Button>
 					</form>
+					{submitError && (
+						<p className="text-red-600 font-medium mb-4">{submitError}</p>
+					)}
 				</div>
 			</DrawerContent>
 		</Drawer>
