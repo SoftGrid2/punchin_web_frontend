@@ -194,8 +194,8 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		formPayload.append("phoneNo", formData.phoneNo);
 		formPayload.append("address", formData.address);
 		formPayload.append("companyName", formData.companyName);
-		formPayload.append("startTime", formData.startTime);
-		formPayload.append("endTime", formData.endTime);
+		formPayload.append("startTime", formData.startTime || "");
+		formPayload.append("endTime", formData.endTime || "");
 		formPayload.append("noofLeaves", formData.noofLeaves);
 		formPayload.append("department", formData.department);
 		formPayload.append("locationIndex", formData.location);
@@ -464,7 +464,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 							</label>
 							<Input
 								type={showPassword ? "text" : "password"}
-								className={`w-full pr-10 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+								className={`w-full pr-10 p-2 rounded-md border border-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
 									passwordError ? "border-red-500" : "border-gray-300"
 								}`}
 								value={formData.password}
@@ -486,7 +486,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 							</label>
 							<input
 								type={showConfirmPassword ? "text" : "password"}
-								className={`w-full pr-10 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+								className={`w-full pr-10 p-2 rounded-md border border-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
 									passwordError ? "border-red-500" : "border-gray-300"
 								}`}
 								value={formData.confirmPassword}
