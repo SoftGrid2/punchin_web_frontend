@@ -76,6 +76,8 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	);
 	const [submitError, setSubmitError] = React.useState<string>("");
 	const [passwordError, setPasswordError] = React.useState<string>("");
+	const [showPassword, setShowPassword] = useState(false);
+	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const companyId = useUserStore((state) => state.companyId);
 	useEffect(() => {
 		const user = getUserFromCookie();
@@ -196,7 +198,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 		formPayload.append("endTime", formData.endTime);
 		formPayload.append("noofLeaves", formData.noofLeaves);
 		formPayload.append("department", formData.department);
-		formPayload.append("location", formData.location);
+		formPayload.append("locationIndex", formData.location);
 
 		const passwordRegex =
 			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
@@ -206,7 +208,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 			);
 			return;
 		} else {
-			setPasswordError(""); 
+			setPasswordError("");
 		}
 
 		try {
@@ -455,14 +457,14 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 						</div>
 
 						{/* Password */}
-						<div className="">
-							<label className="flex items-center gap-2 font-medium">
+						<div className="relative">
+							<label className="flex items-center gap-2 font-medium mb-1">
 								<GlobeLock className="h-5 w-5 text-gray-700" />
 								Password
 							</label>
 							<Input
-								type="password"
-								className={`w-full  h-12px p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+								type={showPassword ? "text" : "password"}
+								className={`w-full pr-10 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
 									passwordError ? "border-red-500" : "border-gray-300"
 								}`}
 								value={formData.password}
@@ -470,16 +472,21 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 									setFormData({ ...formData, password: e.target.value })
 								}
 							/>
+							<span
+								className="absolute top-[38px] right-3 cursor-pointer"
+								onClick={() => setShowPassword(!showPassword)}>
+								{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+							</span>
 						</div>
 
-						<div>
-							<label className="flex items-center gap-2 font-medium">
+						<div className="relative mt-4">
+							<label className="flex items-center gap-2 font-medium mb-1">
 								<GlobeLock className="h-5 w-5 text-gray-700" />
 								Confirm Password
-							</label>{" "}
+							</label>
 							<input
-								type="password"
-								className={`w-full border border-gray-300 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+								type={showConfirmPassword ? "text" : "password"}
+								className={`w-full pr-10 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
 									passwordError ? "border-red-500" : "border-gray-300"
 								}`}
 								value={formData.confirmPassword}
@@ -490,6 +497,11 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 									})
 								}
 							/>
+							<span
+								className="absolute top-[38px] right-3 cursor-pointer"
+								onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+								{showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+							</span>
 							{passwordError && (
 								<p className="text-red-500 text-sm mt-1">{passwordError}</p>
 							)}
