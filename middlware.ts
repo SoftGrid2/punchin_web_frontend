@@ -20,6 +20,7 @@ export const config = {
 		"/leave/:path*",
 		"/attendance/:path*",
 		"/employee/:path*",
+		"/profile",
 		"/profile/:path*",
 	],
 };

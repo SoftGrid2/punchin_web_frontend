@@ -2,7 +2,8 @@ export interface UserCookie {
 	id: string;
 	companyId: string;
 	companyName: string;
-	[key: string]: any; // in case there are extra fields
+	role: string;
+	[key: string]: any;
 }
 
 export const getUserFromCookie = (): UserCookie | null => {
@@ -29,6 +30,7 @@ export const getUserFromCookie = (): UserCookie | null => {
 			id: userCookie.id,
 			companyId: userCookie.companyId,
 			companyName: userCookie.companyName,
+			role: userCookie.role,
 			...userCookie,
 		};
 	} catch (error) {

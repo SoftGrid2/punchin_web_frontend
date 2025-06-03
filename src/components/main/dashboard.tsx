@@ -17,7 +17,6 @@ import {
 	getCompanyData,
 	getUserActivityStats,
 	getCompanyLeaveRequests,
-	getCompanyRequests,
 } from "utils/api";
 import jsPDF from "jspdf";
 import * as XLSX from "xlsx";
@@ -72,8 +71,6 @@ export function EmployeeDashboard() {
 			const userStats = (await getUserActivityStats(validCompanyId)) || {
 				attendanceStats: {},
 			};
-
-			
 
 			// ✅ Combine Data Safely
 			const exportData = users.map(
@@ -165,6 +162,9 @@ export function EmployeeDashboard() {
 	}, []);
 
 	interface LeaveRecord {
+		appliedDateRange: string;
+		totalDays: string;
+		leaveReason: string;
 		name: string;
 		date?: string;
 		status?: string;
@@ -200,6 +200,7 @@ export function EmployeeDashboard() {
 			try {
 				// ✅ Fetch Total Employees
 				const users = await getUsersByCompany(validCompanyId);
+				console.log("Fetched Users:", users);
 				setTotalEmployees(users?.length || 0);
 				setEmployees(users || []);
 				const uniqueDepartments = [
@@ -244,12 +245,13 @@ export function EmployeeDashboard() {
 				);
 				setCompanyData(attendanceData || []);
 
-				// ✅ Fetch Total Requests
-				const companyRequests = await getCompanyRequests(validCompanyId);
-				setCompanyRequests(companyRequests.requests || []);
+				// // ✅ Fetch Total Requests
+				// const companyRequests = await getCompanyRequests(validCompanyId);
+				// setCompanyRequests(companyRequests.requests || []);
 
 				// ✅ Fetch Leave Requests for the Company
 				const leaveRequests = await getCompanyLeaveRequests(validCompanyId);
+				console.log("Leave Requests:", leaveRequests);
 				setLeaveRequests(leaveRequests.requests || []);
 			} catch (error) {
 				console.error("Error fetching stats & daily attendance:", error);
@@ -287,7 +289,17 @@ export function EmployeeDashboard() {
 			<ChartsGrid
 				attendanceStats={attendanceStats}
 				inactiveUsers={inactiveUsers || 0}
-				companyRequests={companyRequests}
+				leaveRequests={leaveRecords.map((record) => ({
+					name: record.name || "N/A",
+					leaveReason: record.leaveReason || "N/A",
+					totalDays:
+						record.totalDays !== undefined &&
+						record.totalDays !== null &&
+						!isNaN(Number(record.totalDays))
+							? Number(record.totalDays)
+							: 0,
+					appliedDateRange: record.appliedDateRange || "N/A",
+				}))}
 				leaveRecords={leaveRecords.map((record) => ({
 					...record,
 					date: record.date || "N/A",

@@ -60,21 +60,40 @@ const EmployeeTable = ({
 	const recordsPerPage = 5;
 	const searchParams = useSearchParams();
 	const userId = searchParams.get("id");
+	const [attendance, setAttendance] = useState<{
+		daily: Array<{
+			userId: string;
+			checkIn?: string;
+			checkOut?: string;
+			status?: string;
+			totalHours?: string;
+		}>;
+		monthly: Record<string, any>;
+		yearly: Array<any>;
+	}>({
+		daily: [],
+		monthly: {},
+		yearly: [],
+	});
+
 	// Simulate loading (replace with actual data fetching logic)
 	useEffect(() => {
 		const fetchData = async () => {
 			try {
-				setIsLoading(true); // Show loader
+				setIsLoading(true);
 				if (userId) {
 					const response = await getEmployeeById(userId);
-					setSelectedEmployee(response.employee); // update state with response
+					console.log("Employee data:", response);
+
+					setSelectedEmployee(response.employee);
+					setAttendance(response.attendance); // ✅ set attendance separately
 				} else {
 					console.error("User ID is null");
 				}
 			} catch (error) {
 				console.error("Error fetching employees:", error);
 			} finally {
-				setIsLoading(false); // hide loader
+				setIsLoading(false);
 			}
 		};
 
@@ -123,7 +142,7 @@ const EmployeeTable = ({
 	};
 
 	const pathname = usePathname();
-	const hidePopoverRoutes = ["/employee", "/attendance", "/leave"];
+	const hidePopoverRoutes = ["/employee", "/leave"];
 	const shouldHidePopover = hidePopoverRoutes.includes(pathname);
 
 	return (
@@ -134,7 +153,12 @@ const EmployeeTable = ({
 				<div className="space-y-4">
 					<div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 w-full">
 						{/* Search Input */}
-						<div className="relative w-full lg:w-[450px] xl:w-[800px]">
+						<div
+							className={`relative w-full transition-all duration-300 ${
+								pathname !== "/dashboard"
+									? "lg:w-[600px] xl:w-[900px]"
+									: "lg:w-[450px] xl:w-[800px]"
+							}`}>
 							<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
 							<Input
 								placeholder="Search by Name, Role..."
@@ -148,13 +172,22 @@ const EmployeeTable = ({
 						<div className="flex flex-wrap lg:flex-nowrap gap-2 items-center w-full lg:w-auto">
 							{/* Department Select */}
 							<Select onValueChange={(value) => setSelectedDepartment(value)}>
-								<SelectTrigger className="w-full sm:w-[180px] bg-white">
+								<SelectTrigger
+									className={`w-full sm:w-[180px] bg-white cursor-pointer ${
+										pathname !== "/dashboard" ? "" : ""
+									}`}>
+									{" "}
 									<SelectValue placeholder="All Department" />
 								</SelectTrigger>
-								<SelectContent className="bg-white w-46">
-									<SelectItem value="all">All Department</SelectItem>
+								<SelectContent className="bg-white w-46 ">
+									<SelectItem value="all cursor cursor-pointer">
+										All Department
+									</SelectItem>
 									{departments.map((dept) => (
-										<SelectItem key={dept} value={dept.toLowerCase()}>
+										<SelectItem
+											key={dept}
+											value={dept.toLowerCase()}
+											className="cursor cursor-pointer">
 											{dept}
 										</SelectItem>
 									))}
@@ -209,67 +242,132 @@ const EmployeeTable = ({
 									<TableHead className="text-center w-[140px]">
 										Status
 									</TableHead>
+									<TableHead className="text-center w-[160px]">
+										Check In
+									</TableHead>
+									<TableHead className="text-center w-[160px]">
+										Check Out
+									</TableHead>
+
+									<TableHead className="text-center w-[140px]">
+										Total Hours
+									</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{paginatedData.length > 0 ? (
-									paginatedData.map((record, index) => (
-										<TableRow
-											key={index}
-											onClick={(e) => handleRowClick(e, record)}
-											className="cursor-pointer hover:bg-gray-100">
-											<TableCell className="text-center">
-												<Avatar className="ml-10">
-													{record.profileImage ? (
-														<Image
-															src={record.profileImage}
-															alt={record.name}
-															width={20}
-															height={20}
-														/>
-													) : (
-														<AvatarFallback>
-															{record.name?.charAt(0).toUpperCase()}
-														</AvatarFallback>
-													)}
-												</Avatar>
-											</TableCell>
+									paginatedData.map((record, index) => {
+										const dailyAttendance = attendance.daily.find(
+											(att: { userId: string }) => att.userId === record.id
+										);
 
-											<TableCell className="text-center">{record.id}</TableCell>
-											<TableCell className="text-center">
-												{record.name}
-											</TableCell>
-											<TableCell className="text-center truncate max-w-[200px]">
-												{record.address}
-											</TableCell>
-											<TableCell className="text-center">
-												{record.role}
-											</TableCell>
-											<TableCell className="text-center">
-												{record.status === "Absent" ? (
-													<Badge variant="destructive" className="font-normal">
-														Absent
-													</Badge>
-												) : record.status === "Late In" ? (
-													<Badge
-														variant="outline"
-														className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100">
-														Late In
-													</Badge>
-												) : (
-													<Badge
-														variant="outline"
-														className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">
-														Present
-													</Badge>
-												)}
-											</TableCell>
-										</TableRow>
-									))
+										const profileUrl = record.profileImage
+											? record.profileImage.startsWith("http")
+												? record.profileImage
+												: `${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}/${record.profileImage}`
+											: null;
+
+										return (
+											<TableRow
+												key={index}
+												onClick={(e) => handleRowClick(e, record)}
+												className="cursor-pointer hover:bg-gray-100">
+												<TableCell className="text-center">
+													<Avatar className="ml-10">
+														{profileUrl ? (
+															<Image
+																src={profileUrl}
+																alt={record.name}
+																width={20}
+																height={20}
+															/>
+														) : (
+															<AvatarFallback>
+																{record.name?.charAt(0).toUpperCase()}
+															</AvatarFallback>
+														)}
+													</Avatar>
+												</TableCell>
+
+												<TableCell className="text-center">
+													{record.id}
+												</TableCell>
+												<TableCell className="text-center">
+													{record.name}
+												</TableCell>
+												<TableCell className="text-center truncate max-w-[200px]">
+													{record.address
+														? record.address.length > 50
+															? record.address.slice(0, 50) + "..."
+															: record.address
+														: "--"}
+												</TableCell>
+
+												<TableCell className="text-center">
+													{record.role}
+												</TableCell>
+												<TableCell className="text-center">
+													{dailyAttendance?.status === "Absent" ? (
+														<Badge
+															variant="destructive"
+															className="font-normal">
+															Absent
+														</Badge>
+													) : dailyAttendance?.status === "Late In" ? (
+														<Badge
+															variant="outline"
+															className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100">
+															Late In
+														</Badge>
+													) : dailyAttendance?.status === "Full Day" ||
+													  dailyAttendance?.status === "On Time" ? (
+														<Badge
+															variant="outline"
+															className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">
+															{dailyAttendance.status}
+														</Badge>
+													) : dailyAttendance?.status === "Early Leave" ? (
+														<Badge
+															variant="outline"
+															className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-100">
+															Early Leave
+														</Badge>
+													) : (
+														"--"
+													)}
+												</TableCell>
+
+												<TableCell className="text-center">
+													{dailyAttendance?.checkIn
+														? new Date(
+																dailyAttendance.checkIn
+														  ).toLocaleTimeString([], {
+																hour: "2-digit",
+																minute: "2-digit",
+														  })
+														: "--"}
+												</TableCell>
+												<TableCell className="text-center">
+													{dailyAttendance?.checkOut
+														? new Date(
+																dailyAttendance.checkOut
+														  ).toLocaleTimeString([], {
+																hour: "2-digit",
+																minute: "2-digit",
+														  })
+														: "--"}
+												</TableCell>
+
+												<TableCell className="text-center">
+													{dailyAttendance?.totalHours ?? "--"}
+												</TableCell>
+											</TableRow>
+										);
+									})
 								) : (
 									<TableRow>
 										<TableCell
-											colSpan={6}
+											colSpan={10}
 											className="text-center py-4 text-gray-500">
 											No employees found.
 										</TableCell>
@@ -279,13 +377,13 @@ const EmployeeTable = ({
 
 							<tfoot>
 								<tr>
-									<td colSpan={7}>
+									<td colSpan={10}>
 										<div className="w-full flex justify-between items-center gap-6 py-4 px-6">
 											<Button
 												onClick={handlePrevious}
 												disabled={currentPage === 1}
 												variant="outline"
-												className="min-w-[100px]">
+												className="min-w-[100px] cursor cursor-pointer">
 												Previous
 											</Button>
 											<span className="text-gray-700 font-medium">
@@ -295,7 +393,7 @@ const EmployeeTable = ({
 												onClick={handleNext}
 												disabled={currentPage === totalPages}
 												variant="outline"
-												className="min-w-[100px]">
+												className="min-w-[100px] cursor cursor-pointer">
 												Next
 											</Button>
 										</div>

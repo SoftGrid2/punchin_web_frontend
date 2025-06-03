@@ -18,7 +18,11 @@ export async function login(
 	try {
 		const res = await fetch(`${API_BASE_URL}/auth/login`, {
 			method,
-			headers: { "Content-Type": "application/json" },
+			headers: {
+				"Content-Type": "application/json",
+				"x-client-framework": "next",
+			},
+			credentials: "include",
 			body: body ? JSON.stringify(body) : null,
 		});
 
@@ -112,31 +116,37 @@ export async function companyProfile(
 ): Promise<any | null> {
 	const formData = new FormData();
 
-	if (logoFile) formData.append("logo", logoFile);
+	// Append primitive fields explicitly
+	formData.append("companyId", companyDetails.companyId);
+	formData.append("companyName", companyDetails.companyName);
+	formData.append("website", companyDetails.website);
+	formData.append("address", companyDetails.address);
+	formData.append("city", companyDetails.city);
+	formData.append("state", companyDetails.state);
+	formData.append("zipCode", companyDetails.zipCode);
+	formData.append("phone", companyDetails.phone);
+	formData.append("email", companyDetails.email);
+	formData.append("industry", companyDetails.industry);
+	formData.append(
+		"employeesCount",
+		String(companyDetails.employeesCount || "")
+	);
+
+	// Append optional field (branches or multiple strings)
+	if (Array.isArray(companyDetails.branch)) {
+		formData.append("branch", companyDetails.branch.join(", "));
+	}
+
+	// Append files
+	if (logoFile) {
+		formData.append("logo", logoFile);
+	}
+
 	if (documentFiles) {
 		Array.from(documentFiles).forEach((file) => {
 			formData.append("documents", file);
 		});
 	}
-
-	if (companyDetails.companyId) {
-		formData.append("companyId", companyDetails.companyId);
-	} else {
-		console.error("❌ Company ID is missing in request!");
-		return null;
-	}
-
-	// Append other fields except files & companyId
-	const excludedKeys = ["logo", "documents", "companyId"];
-	Object.keys(companyDetails).forEach((key) => {
-		if (
-			!excludedKeys.includes(key) &&
-			companyDetails[key] !== null &&
-			companyDetails[key] !== undefined
-		) {
-			formData.append(key, String(companyDetails[key]));
-		}
-	});
 
 	const token = getCookie("token");
 	if (!token) {
@@ -150,7 +160,10 @@ export async function companyProfile(
 			{
 				method: "POST",
 				body: formData,
-				headers: { Authorization: `Bearer ${token}` },
+				headers: {
+					Authorization: `Bearer ${token}`,
+					// DO NOT SET Content-Type manually for FormData
+				},
 			}
 		);
 
@@ -379,22 +392,19 @@ export const getCompanyLeaveRequests = async (companyId: string) => {
 
 export const getCompanyRequests = async (companyId: string) => {
 	try {
-		const token = getCookie("token"); // Get token from local storage (or use cookies)
+		const token = getCookie("token");
 		if (!token) {
 			throw new Error("No authentication token found!");
 		}
 
-		const response = await fetch(
-			`${API_BASE_URL}/leave/company/comp/${companyId}`,
-			{
-				method: "GET",
-				credentials: "include", // Ensures authentication cookies are sent
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${token}`, // Send token in header
-				},
-			}
-		);
+		const response = await fetch(`${API_BASE_URL}/leave/comp/${companyId}`, {
+			method: "GET",
+			credentials: "include", // Ensures authentication cookies are sent
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`, // Send token in header
+			},
+		});
 
 		if (!response.ok) {
 			throw new Error(`HTTP error! Status: ${response.status}`);
@@ -494,7 +504,7 @@ export interface UpdateCompanyProfileData {
 export const updateCompanyProfile = async (
 	companyId: string,
 
-	data: FormData ,
+	data: FormData,
 	token: string
 ): Promise<any> => {
 	try {
@@ -609,11 +619,13 @@ export async function getEmployeeById(id: string) {
 		}
 
 		const data = await response.json();
+		console.log("Employee Data:", data);
 
 		// Return both user and attendance
 		return {
 			employee: data.user,
 			attendance: data.attendance,
+			location: data.location,
 		};
 	} catch (error) {
 		console.error("❌ Error fetching employee details:", error);
@@ -669,7 +681,7 @@ export const rejectLeaveRequest = async (leaveId: string) => {
 		const token = getCookie("token");
 
 		const res = await fetch(`${API_BASE_URL}/leave/cancel/${leaveId}`, {
-			method: "DELETE",
+			method: "PUT",
 			headers: {
 				Authorization: `Bearer ${token}`,
 				"Content-Type": "application/json",
@@ -740,6 +752,123 @@ export const createSupportTicket = async (
 		return data.ticket; // This will include the message and created ticket
 	} catch (error) {
 		console.error("Error creating support ticket:", error);
+		throw error;
+	}
+};
+
+export const trackUserLocation = async (
+	userId: string,
+	latitude: number,
+	longitude: number
+) => {
+	try {
+		const token = getCookie("token");
+
+		const res = await fetch(`${API_BASE_URL}/location/track`, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ userId, latitude, longitude }),
+		});
+
+		if (!res.ok) throw new Error("Failed to track user location");
+
+		const data = await res.json();
+		return data; // { message: "Location tracked successfully" }
+	} catch (error) {
+		console.error("Error tracking location:", error);
+		throw error;
+	}
+};
+
+// Create Attendance Policy
+export const createAttendancePolicy = async (policyData: {
+	fullDayHours: number;
+	halfDayHours: number;
+	lateThreshold: number;
+	earlyLeaveThreshold: number;
+}) => {
+	try {
+		const token = getCookie("token");
+
+		const res = await fetch(`${API_BASE_URL}/policy/create`, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(policyData),
+		});
+
+		if (!res.ok) {
+			const errorData = await res.json();
+			throw new Error(errorData.error || "Failed to create policy");
+		}
+
+		return await res.json(); // { message, data }
+	} catch (error) {
+		console.error("Error creating attendance policy:", error);
+		throw error;
+	}
+};
+
+// Update Attendance Policy
+export const updateAttendancePolicy = async (policyData: {
+	fullDayHours: number;
+	halfDayHours: number;
+	lateThreshold: number;
+	earlyLeaveThreshold: number;
+}) => {
+	try {
+		const token = getCookie("token");
+
+		const res = await fetch(`${API_BASE_URL}/policy/update`, {
+			method: "PUT",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify(policyData),
+		});
+
+		if (!res.ok) {
+			const errorData = await res.json();
+			throw new Error(errorData.error || "Failed to update policy");
+		}
+
+		return await res.json(); // { message, data }
+	} catch (error) {
+		console.error("Error updating attendance policy:", error);
+		throw error;
+	}
+};
+
+export const fetchAttendancePolicy = async () => {
+	try {
+		const token = getCookie("token");
+		const res = await fetch(`${API_BASE_URL}/policy`, {
+			method: "GET",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": "application/json",
+			},
+		});
+
+		if (!res.ok) {
+			if (res.status === 404) {
+				// No policy found, return null to signal no data
+				return null;
+			}
+			const errorData = await res.json();
+			throw new Error(errorData.error || "Failed to fetch policy");
+		}
+
+		const data = await res.json();
+		return data.data; // The policy object
+	} catch (error) {
+		console.error("Error fetching attendance policy:", error);
 		throw error;
 	}
 };

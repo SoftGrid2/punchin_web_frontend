@@ -1,8 +1,7 @@
 "use client";
 import React from "react";
 import { useState, useEffect } from "react";
-import { ChevronDown, Search, UserPlus, Users } from "lucide-react";
-import { Avatar, AvatarFallback } from "./avatar";
+
 import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import {
 	getUsersByCompany,
@@ -14,27 +13,9 @@ import {
 } from "utils/api";
 import jsPDF from "jspdf";
 import * as XLSX from "xlsx";
-import { useSearchParams } from "next/navigation";
 import EmployeeTable from "../../../app/common/employeeTable";
 import { Employee } from "utils/extras/types/types";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "./select";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "./table";
-import { DrawerDemo } from "./drawerD";
-import DateTimeCard from "./date";
-import { DatePickerDemo } from "./date-picker";
+
 import {
 	Breadcrumb,
 	BreadcrumbList,

@@ -125,7 +125,6 @@ export default function CompanyRegistration() {
 				return;
 			}
 
-			// Call your API function with updated details and files
 			const response = await companyProfile(
 				logoFile,
 				updatedCompanyDetails.documents || null,
@@ -137,7 +136,7 @@ export default function CompanyRegistration() {
 				return;
 			}
 
-			setStep(2); // Move to next step
+			setStep(2); // Go to next step
 		} catch (error) {
 			console.error("❌ Error uploading files & submitting profile:", error);
 		}
@@ -326,7 +325,6 @@ export default function CompanyRegistration() {
 			return { city: "", state: "" };
 		}
 	};
-	
 
 	useEffect(() => {
 		if (companyIdFromURL) {

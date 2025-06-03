@@ -27,19 +27,23 @@ export function useLoginMutation() {
 			return response;
 		},
 		onSuccess: (data) => {
-			const { id, companyId, companyName, hasCompanyProfile } = data.user;
+			const { id, companyId, companyName, hasCompanyProfile, role } = data.user;
 
 			Cookies.set("token", data.token, {
 				expires: 7,
 				path: "/",
 			});
 
-			setUser({ id, companyId, companyName });
+			setUser({ id, companyId, companyName, role });
 
-			Cookies.set("user", JSON.stringify({ id, companyId, companyName }), {
-				expires: 7,
-				path: "/",
-			});
+			Cookies.set(
+				"user",
+				JSON.stringify({ id, companyId, companyName, role }),
+				{
+					expires: 7,
+					path: "/",
+				}
+			);
 
 			const queryParams = getQueryParams();
 

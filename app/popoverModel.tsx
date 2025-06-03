@@ -4,15 +4,18 @@ import React, { useEffect, useState } from "react";
 import { User, MapPin, Phone, Mail, Briefcase, Clock, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/main/avatar";
 import { getEmployeeById } from "../utils/api";
+import LocationTrackerWithPopup from "@/components/main/Locationtracker";
+import { usePathname } from "next/navigation";
 import {
-	LineChart,
-	Line,
+	BarChart,
+	Bar,
 	XAxis,
 	YAxis,
 	Tooltip,
 	Legend,
 	ResponsiveContainer,
 } from "recharts";
+
 import type { Employee } from "../utils/extras/types/types";
 import Image from "next/image";
 
@@ -33,9 +36,24 @@ const PopoverModal: React.FC<Props> = ({
 }) => {
 	const [employee, setEmployee] = useState<Employee | null>(null);
 	const [attendance, setAttendance] = useState<any>(null);
-
+	const [location, setLocation] = useState<any>(null);
 	const [loading, setLoading] = useState<boolean>(true);
 	const [error, setError] = useState<string | null>(null);
+	const pathname = usePathname();
+
+	const formatTime = (time: { toString: () => string }) => {
+		if (!time) return "N/A";
+		const str = time.toString().padStart(4, "0");
+		const hours = parseInt(str.slice(0, 2), 10);
+		const minutes = parseInt(str.slice(2), 10);
+		const date = new Date();
+		date.setHours(hours);
+		date.setMinutes(minutes);
+		return date.toLocaleTimeString("en-US", {
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+	};
 
 	useEffect(() => {
 		if (!employeeId || !isOpen) return;
@@ -43,9 +61,12 @@ const PopoverModal: React.FC<Props> = ({
 		const fetchEmployee = async () => {
 			try {
 				setLoading(true);
-				const { employee, attendance } = await getEmployeeById(employeeId);
+				const { employee, attendance, location } = await getEmployeeById(
+					employeeId
+				);
 				setEmployee(employee);
 				setAttendance(attendance);
+				setLocation(location);
 			} catch (err: any) {
 				setError(err.message || "Something went wrong.");
 			} finally {
@@ -86,18 +107,21 @@ const PopoverModal: React.FC<Props> = ({
 			<button
 				onClick={onClose}
 				className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition">
-				<X className="w-6 h-6" />
+				<X className="w-6 h-6 cursor cursor-pointer" />
 			</button>
 
 			{/* Employee Profile */}
-			<div className="p-2  flex items-center border-b">
-				<div className="mr-4">
-					<Avatar className="ml-10">
+			<div className="p-4 flex items-center border-b">
+				{/* Avatar Section */}
+				<div className="mr-6 ml-6">
+					<Avatar className="w-16 h-16">
 						{employee.profileImage ? (
 							<Image
 								src={employee.profileImage}
 								alt={employee.name}
-								className="h-full w-full  object-cover rounded-full"
+								width={64}
+								height={64}
+								className="w-full h-full object-cover rounded-full"
 							/>
 						) : (
 							<AvatarFallback>
@@ -106,11 +130,23 @@ const PopoverModal: React.FC<Props> = ({
 						)}
 					</Avatar>
 				</div>
-				<div>
-					<h2 className="text-2xl mr-8 font-semibold text-gray-800">
-						{employee.name}
-					</h2>
-					<p className="text-gray-600">Employee ID: {employee.id}</p>
+
+				{/* Employee Info + Track Button */}
+				<div className="flex flex-row justify-center w-full">
+					<div className="flex flex-col justify-center w-full">
+						<h2 className="text-2xl font-semibold text-gray-800">
+							{employee.name}
+						</h2>
+						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between  gap-2">
+							<p className="text-gray-600 text-sm">
+								Employee ID: {employee.id}
+							</p>
+						</div>
+					</div>
+
+					{pathname === "/attendance" && (
+						<LocationTrackerWithPopup userId={employeeId} />
+					)}
 				</div>
 			</div>
 
@@ -119,6 +155,7 @@ const PopoverModal: React.FC<Props> = ({
 				<h3 className="text-xl font-semibold text-gray-700 mb-6">
 					Basic Information
 				</h3>
+				{/* Location Tracker */}
 
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 					{/* Left Column */}
@@ -171,9 +208,15 @@ const PopoverModal: React.FC<Props> = ({
 								<Clock className="w-5 h-5 mr-2 text-gray-600" />
 								<span className="text-gray-600">Working Hours</span>
 							</div>
-							<p className="text-gray-800 ml-7">
-								{employee.workingHours || "9am - 5pm"}
-							</p>
+							<div className="flex items-center ml-7 gap-x-2">
+								<p className="text-gray-800">
+									{formatTime(employee.startTime ?? "")}
+								</p>
+								<span className="text-gray-600">-</span>
+								<p className="text-gray-800">
+									{formatTime(employee.endTime ?? "")}
+								</p>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -206,8 +249,8 @@ const PopoverModal: React.FC<Props> = ({
 
 									<div className="w-full h-[300px]">
 										<ResponsiveContainer width="100%" height="100%">
-											<LineChart
-												data={[...buildChartData(data)]}
+											<BarChart
+												data={buildChartData(data)}
 												margin={{ top: 20, right: 30, left: 20, bottom: 40 }}>
 												<Legend
 													wrapperStyle={{
@@ -222,18 +265,17 @@ const PopoverModal: React.FC<Props> = ({
 													textAnchor="end"
 													interval={0}
 													height={60}
-													tick={{
-														fontSize: 10,
-													}}
+													tick={{ fontSize: 10 }}
 												/>
 												<YAxis domain={[0, "auto"]} />
 												<Tooltip />
-												<Line
-													type="monotone"
+												<Bar
 													dataKey="count"
-													stroke={colors[type]}
+													fill={colors[type]}
+													barSize={40}
+													radius={[4, 4, 0, 0]} // Rounded top corners
 												/>
-											</LineChart>
+											</BarChart>
 										</ResponsiveContainer>
 									</div>
 								</div>

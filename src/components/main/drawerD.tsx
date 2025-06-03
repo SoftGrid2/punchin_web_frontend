@@ -241,7 +241,9 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 	return (
 		<Drawer direction="right">
 			<DrawerTrigger asChild>
-				<Button variant="outline" className="bg-indigo-600 text-white">
+				<Button
+					variant="outline"
+					className="bg-indigo-600 text-white cursor cursor-pointer">
 					Add New Employee
 				</Button>
 			</DrawerTrigger>

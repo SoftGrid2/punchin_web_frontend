@@ -9,12 +9,13 @@ import {
 	Clock,
 	HelpCircleIcon,
 	LogOutIcon,
+	NotebookText,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "../src/lib/utils";
 import { Avatar, AvatarImage } from "@/components/main/avatar";
 import { getCompanyProfile, logout } from "utils/api";
-import HelpModal from "./helpModel";
+import { extractOriginalQueryParams } from "utils/helper/queryUtils";
 
 export function Sidebar() {
 	const pathname = usePathname();
@@ -35,14 +36,17 @@ export function Sidebar() {
 	>([]);
 
 	const handleLogout = async () => {
-		localStorage.clear(); // ✅ Clears all localStorage data
-		sessionStorage.clear(); // ✅ Clears session storage (if used)
-		document.cookie.split(";").forEach((cookie) => {
-			document.cookie = cookie
-				.replace(/^ +/, "")
-				.replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
-		}); // ✅ Clears all cookies (if used)
+		localStorage.clear();
+		sessionStorage.clear();
 
+		document.cookie.split(";").forEach((cookie) => {
+			const cookieName = cookie.split("=")[0].trim();
+			document.cookie = `${cookieName}=;expires=${new Date(
+				0
+			).toUTCString()};path=/`;
+		});
+
+		// Redirect to login page
 		window.location.href = "/login";
 	};
 
@@ -59,7 +63,9 @@ export function Sidebar() {
 	const adminId = admins[0]?.id || "N/A";
 	const adminName = admins[0]?.name || "N/A";
 	const adminProfileImage = admins[0]?.profileImage || "/p.jpg"; // Default avatar
-	const adminRole = "Admin"; // Defaulting role since it's not in API
+	const adminRole = "Admin";
+
+	const mailtoLink = `mailto:zynotexventures@gmail.com?subject=Assistance Required with Company Profile&body=Dear Zynotex Ventures Support Team,%0D%0A%0D%0AI hope this message finds you well.%0D%0A%0D%0AI am reaching out to request assistance regarding our company profile on your platform.%0D%0A%0D%0APlease find my details below:%0D%0AUser ID: ${userId}%0D%0ACompany ID: ${companyId}%0D%0AIssue: Assistance Required with Company Profile%0D%0A%0D%0AKindly let me know how I can proceed or if any further information is required.%0D%0A%0D%0AThank you for your support.%0D%0A%0D%0ABest regards,%0D%0A[Your Name]`;
 
 	useEffect(() => {
 		const savedUser = localStorage.getItem("userInfo");
@@ -159,6 +165,13 @@ export function Sidebar() {
 						active={pathname.startsWith("/leave")}
 						queryParams={getQueryParams()}
 					/>
+					<NavItem
+						baseHref="/policy"
+						icon={<NotebookText className="h-5 w-5" />}
+						label="Policy"
+						active={pathname.startsWith("/attendance-policy")}
+						queryParams={getQueryParams()}
+					/>
 				</nav>
 
 				{/* Help & Logout at Bottom */}
@@ -166,27 +179,20 @@ export function Sidebar() {
 					<h4 className="text-md font-medium text-white/70 mb-2">Support</h4>
 
 					<NavItem
-						baseHref="#"
+						baseHref={mailtoLink}
 						icon={<HelpCircleIcon className="h-5 w-5" />}
 						label="Help"
 						active={false}
-						onClick={() => setShowHelpModal(true)} // ✅ open modal
 					/>
-					{userId && companyId && (
-						<HelpModal
-							open={showHelpModal}
-							onClose={() => setShowHelpModal(false)}
-							userId={userId}
-							companyId={companyId}
-						/>
-					)}
 					<NavItem
-						baseHref="/logout"
+						baseHref="#"
 						icon={<LogOutIcon className="h-5 w-5" />}
 						label="Logout"
-						active={pathname.startsWith("/logout")}
-						queryParams={getQueryParams()}
-						onClick={handleLogout}
+						active={false}
+						onClick={(e) => {
+							e.preventDefault();
+							handleLogout();
+						}}
 					/>
 				</div>
 			</div>
@@ -207,7 +213,7 @@ function NavItem({
 	label: string;
 	active: boolean;
 	queryParams?: string;
-	onClick?: () => void;
+	onClick?: (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => void;
 }) {
 	return (
 		<Link
