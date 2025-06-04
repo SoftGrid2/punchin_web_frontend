@@ -9,6 +9,7 @@ const nextConfig = {
 				pathname: "/uploads/profiles/**",
 			},
 		],
+		unoptimized: true,
 	},
 };
 
