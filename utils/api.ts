@@ -1,6 +1,7 @@
 import Cookies from "js-cookie";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+console.log("API_BASE_URL:", API_BASE_URL);
 
 export function getCookie(name: string): string | null {
 	const value = `; ${document.cookie}`;
