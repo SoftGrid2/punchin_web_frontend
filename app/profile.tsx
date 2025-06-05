@@ -32,8 +32,7 @@ export default function Profile() {
 			setUserId(user.id);
 		}
 	}, []);
-	const [personalDialogOpen, setPersonalDialogOpen] = useState(false);
-	const [companyDialogOpen, setCompanyDialogOpen] = useState(false);
+
 	const [adminData, setAdminData] = useState<
 		{
 			profileImage: string;
@@ -44,19 +43,6 @@ export default function Profile() {
 			address?: string;
 		}[]
 	>([]);
-	const adminId = adminData[0]?.id || "";
-	const router = useRouter();
-
-	const handleLogout = async () => {
-		try {
-			await logout();
-			localStorage.removeItem("token");
-			router.push("/login");
-		} catch (error) {
-			console.error("❌ Logout failed:", error);
-		}
-	};
-
 	const [data, setData] = useState<{
 		admins: {
 			profileImage: string;
@@ -79,7 +65,6 @@ export default function Profile() {
 
 	useEffect(() => {
 		if (!companyId) {
-			console.error("❌ Company ID is missing");
 			setIsLoading(false);
 			return;
 		}

@@ -1,8 +1,5 @@
 import Cookies from "js-cookie";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-console.log("API_BASE_URL:", API_BASE_URL);
-
 export function getCookie(name: string): string | null {
 	const value = `; ${document.cookie}`;
 	const parts = value.split(`; ${name}=`);
@@ -10,13 +7,15 @@ export function getCookie(name: string): string | null {
 	return null;
 }
 
+console.log(process.env.NEXT_PUBLIC_API_URL);
+
 export async function login(
 	method: string = "POST",
 	p0: string,
 	body: object | null = null
 ) {
 	try {
-		const res = await fetch(`${API_BASE_URL}/auth/login`, {
+		const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
 			method,
 			headers: {
 				"Content-Type": "application/json",
@@ -39,11 +38,14 @@ export async function login(
 
 export async function forgotPassword(method: string = "POST", email: string) {
 	try {
-		const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
-			method,
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email }), // Send email in the request body
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/auth/forgot-password`,
+			{
+				method,
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email }), // Send email in the request body
+			}
+		);
 
 		if (!res.ok) {
 			throw new Error(`API Error: ${res.status} ${res.statusText}`);
@@ -59,11 +61,14 @@ export async function forgotPassword(method: string = "POST", email: string) {
 // Verify OTP
 export async function verifyOtp(email: string, otp: string) {
 	try {
-		const res = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email, otp }),
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/auth/verify-otp`,
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, otp }),
+			}
+		);
 		if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
 		return await res.json();
 	} catch (error) {
@@ -75,11 +80,14 @@ export async function verifyOtp(email: string, otp: string) {
 // Resend OTP
 export async function resendOtp(email: string) {
 	try {
-		const res = await fetch(`${API_BASE_URL}/auth/resend-otp`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email }),
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/auth/resend-otp`,
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email }),
+			}
+		);
 		if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
 		return await res.json();
 	} catch (error) {
@@ -95,11 +103,14 @@ export async function resetPassword(
 	confirmPassword: string
 ) {
 	try {
-		const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email, newPassword, confirmPassword }),
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password`,
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, newPassword, confirmPassword }),
+			}
+		);
 		if (!res.ok) throw new Error(`API Error: ${res.status} ${res.statusText}`);
 		return await res.json();
 	} catch (error) {
@@ -156,7 +167,7 @@ export async function companyProfile(
 
 	try {
 		const response = await fetch(
-			`${API_BASE_URL}/profile/${companyDetails.companyId}`,
+			`${process.env.NEXT_PUBLIC_API_URL}/profile/${companyDetails.companyId}`,
 			{
 				method: "POST",
 				body: formData,
@@ -189,7 +200,7 @@ export async function saveCompanyLocation(companyId: string, locations: any[]) {
 
 	try {
 		const response = await fetch(
-			`${API_BASE_URL}/profile/${companyId}`, // ✅ Update the main profile
+			`${process.env.NEXT_PUBLIC_API_URL}/profile/${companyId}`, // ✅ Update the main profile
 			{
 				method: "PUT", // ✅ Use PUT to update profile
 				headers: {
@@ -221,13 +232,16 @@ export async function getUsersByCompany(companyId: string) {
 	}
 
 	try {
-		const response = await fetch(`${API_BASE_URL}/user/company/${companyId}`, {
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/user/company/${companyId}`,
+			{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
 
 		if (!response.ok) {
 			const errorResponse = await response.json();
@@ -245,13 +259,16 @@ export async function getTotalLeavesByCompany(companyId: string) {
 	const token = getCookie("token");
 
 	try {
-		const response = await fetch(`${API_BASE_URL}/leave/company/${companyId}`, {
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/leave/company/${companyId}`,
+			{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
 
 		if (!response.ok) {
 			const errorResponse = await response.json();
@@ -277,7 +294,7 @@ export async function getCompanyData(companyId: string, formattedDate: string) {
 
 		// Fetch users by company ID
 		const companyResponse = await fetch(
-			`${API_BASE_URL}/user/company/${companyId}`,
+			`${process.env.NEXT_PUBLIC_API_URL}/user/company/${companyId}`,
 			{
 				method: "GET",
 				headers: {
@@ -310,13 +327,16 @@ export async function createUser(formData: FormData, companyId: string) {
 		for (const pair of formData.entries()) {
 		}
 
-		const response = await fetch(`${API_BASE_URL}/user/${companyId}`, {
-			method: "POST",
-			headers: {
-				Authorization: `Bearer ${token}`, // ✅ Ensure token is sent
-			},
-			body: formData, // ✅ FormData handles multipart/form-data
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/user/${companyId}`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`, // ✅ Ensure token is sent
+				},
+				body: formData, // ✅ FormData handles multipart/form-data
+			}
+		);
 
 		if (!response.ok) {
 			const errorData = await response.json();
@@ -342,7 +362,7 @@ export const getUserActivityStats = async (companyId: string) => {
 		}
 
 		const response = await fetch(
-			`${API_BASE_URL}/dashboard/user-stats?companyId=${companyId}`,
+			`${process.env.NEXT_PUBLIC_API_URL}/dashboard/user-stats?companyId=${companyId}`,
 			{
 				method: "GET",
 				headers: {
@@ -369,14 +389,17 @@ export const getCompanyLeaveRequests = async (companyId: string) => {
 		if (!token) {
 			throw new Error("No authentication token found!");
 		}
-		const response = await fetch(`${API_BASE_URL}/leave/company/${companyId}`, {
-			method: "GET",
-			credentials: "include", // Ensures authentication cookies are sent
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/leave/company/${companyId}`,
+			{
+				method: "GET",
+				credentials: "include", // Ensures authentication cookies are sent
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
 
 		if (!response.ok) {
 			throw new Error(`HTTP error! Status: ${response.status}`);
@@ -397,14 +420,17 @@ export const getCompanyRequests = async (companyId: string) => {
 			throw new Error("No authentication token found!");
 		}
 
-		const response = await fetch(`${API_BASE_URL}/leave/comp/${companyId}`, {
-			method: "GET",
-			credentials: "include", // Ensures authentication cookies are sent
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`, // Send token in header
-			},
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/leave/comp/${companyId}`,
+			{
+				method: "GET",
+				credentials: "include", // Ensures authentication cookies are sent
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`, // Send token in header
+				},
+			}
+		);
 
 		if (!response.ok) {
 			throw new Error(`HTTP error! Status: ${response.status}`);
@@ -433,7 +459,7 @@ export const createNotification = async (
 		throw new Error("No authentication token found!");
 	}
 
-	const apiUrl = `${API_BASE_URL}/notifications/company/${companyId}`;
+	const apiUrl = `${process.env.NEXT_PUBLIC_API_URL}/notifications/company/${companyId}`;
 
 	const response = await fetch(apiUrl, {
 		method: "POST",
@@ -460,13 +486,16 @@ export async function getCompanyProfile(companyId: string) {
 	}
 
 	try {
-		const response = await fetch(`${API_BASE_URL}/profile/${companyId}`, {
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/profile/${companyId}`,
+			{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
 
 		if (!response.ok) {
 			const errorResponse = await response.json();
@@ -509,7 +538,7 @@ export const updateCompanyProfile = async (
 ): Promise<any> => {
 	try {
 		const response = await fetch(
-			`${API_BASE_URL}/profile/Company/${companyId}`,
+			`${process.env.NEXT_PUBLIC_API_URL}/profile/Company/${companyId}`,
 			{
 				method: "PUT",
 				headers: {
@@ -557,14 +586,17 @@ export const updatedCompanyProfile = async (
 		const token = Cookies.get("token");
 		if (!token) throw new Error("Authentication token missing");
 
-		const response = await fetch(`${API_BASE_URL}/profile/${companyId}`, {
-			method: "PUT",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`,
-			},
-			body: JSON.stringify(data),
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/profile/${companyId}`,
+			{
+				method: "PUT",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+				body: JSON.stringify(data),
+			}
+		);
 
 		if (!response.ok) {
 			const errorData = await response.json();
@@ -580,10 +612,13 @@ export const updatedCompanyProfile = async (
 
 export async function logout() {
 	try {
-		const response = await fetch(`${API_BASE_URL}/auth/logout`, {
-			method: "GET",
-			credentials: "include",
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`,
+			{
+				method: "GET",
+				credentials: "include",
+			}
+		);
 
 		if (!response.ok) {
 			throw new Error(
@@ -603,14 +638,17 @@ export async function logout() {
 export async function getEmployeeById(id: string) {
 	try {
 		const token = getCookie("token");
-		const response = await fetch(`${API_BASE_URL}/user/details/${id}`, {
-			method: "GET",
-			credentials: "include",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/user/details/${id}`,
+			{
+				method: "GET",
+				credentials: "include",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
 
 		if (!response.ok) {
 			throw new Error(
@@ -637,12 +675,15 @@ export const getCompanyLocations = async (companyId: string) => {
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/profile/${companyId}/locations`, {
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/profile/${companyId}/locations`,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			}
+		);
 
 		if (!res.ok) throw new Error("Failed to fetch locations");
 
@@ -658,13 +699,16 @@ export const approveLeaveRequest = async (leaveId: string) => {
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/leave/approve/${leaveId}`, {
-			method: "PUT",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/leave/approve/${leaveId}`,
+			{
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			}
+		);
 
 		if (!res.ok) throw new Error("Failed to approve leave");
 
@@ -680,13 +724,16 @@ export const rejectLeaveRequest = async (leaveId: string) => {
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/leave/cancel/${leaveId}`, {
-			method: "PUT",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/leave/cancel/${leaveId}`,
+			{
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			}
+		);
 
 		if (!res.ok) throw new Error("Failed to reject leave");
 
@@ -702,13 +749,16 @@ export const getUserLeaves = async (userId: string) => {
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/leave/${userId}`, {
-			method: "GET",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/leave/${userId}`,
+			{
+				method: "GET",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+			}
+		);
 
 		if (!res.ok) throw new Error("Failed to fetch user leaves");
 
@@ -730,7 +780,7 @@ export const createSupportTicket = async (
 		const token = getCookie("token");
 
 		const res = await fetch(
-			`${API_BASE_URL}/support-tickets/${userId}/${companyId}`,
+			`${process.env.NEXT_PUBLIC_API_URL}/support-tickets/${userId}/${companyId}`,
 			{
 				method: "POST",
 				headers: {
@@ -764,14 +814,17 @@ export const trackUserLocation = async (
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/location/track`, {
-			method: "POST",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({ userId, latitude, longitude }),
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/location/track`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ userId, latitude, longitude }),
+			}
+		);
 
 		if (!res.ok) throw new Error("Failed to track user location");
 
@@ -793,14 +846,17 @@ export const createAttendancePolicy = async (policyData: {
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/policy/create`, {
-			method: "POST",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify(policyData),
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/policy/create`,
+			{
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(policyData),
+			}
+		);
 
 		if (!res.ok) {
 			const errorData = await res.json();
@@ -824,14 +880,17 @@ export const updateAttendancePolicy = async (policyData: {
 	try {
 		const token = getCookie("token");
 
-		const res = await fetch(`${API_BASE_URL}/policy/update`, {
-			method: "PUT",
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify(policyData),
-		});
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/policy/update`,
+			{
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(policyData),
+			}
+		);
 
 		if (!res.ok) {
 			const errorData = await res.json();
@@ -848,7 +907,7 @@ export const updateAttendancePolicy = async (policyData: {
 export const fetchAttendancePolicy = async () => {
 	try {
 		const token = getCookie("token");
-		const res = await fetch(`${API_BASE_URL}/policy`, {
+		const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/policy`, {
 			method: "GET",
 			headers: {
 				Authorization: `Bearer ${token}`,
