@@ -161,7 +161,6 @@ export function EmployeeDashboard() {
 				if (!companyId) return;
 
 				const response = await getCompanyProfile(companyId);
-				console.log("Company profile check result:", response);
 
 				if (
 					!response.isProfileComplete &&
@@ -224,7 +223,6 @@ export function EmployeeDashboard() {
 			try {
 				// ✅ Fetch Total Employees
 				const users = await getUsersByCompany(validCompanyId);
-				console.log("Fetched Users:", users);
 				setTotalEmployees(users?.length || 0);
 				setEmployees(users || []);
 				const uniqueDepartments = [
@@ -275,7 +273,6 @@ export function EmployeeDashboard() {
 
 				// ✅ Fetch Leave Requests for the Company
 				const leaveRequests = await getCompanyLeaveRequests(validCompanyId);
-				console.log("Leave Requests:", leaveRequests);
 				setLeaveRequests(leaveRequests.requests || []);
 			} catch (error) {
 				console.error("Error fetching stats & daily attendance:", error);

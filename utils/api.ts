@@ -7,7 +7,6 @@ export function getCookie(name: string): string | null {
 	return null;
 }
 
-console.log(process.env.NEXT_PUBLIC_API_URL);
 
 export async function login(
 	method: string = "POST",
@@ -782,7 +781,6 @@ export async function getEmployeeById(id: string) {
 		}
 
 		const data = await response.json();
-		console.log("Employee Data:", data);
 
 		// Return both user and attendance
 		return {

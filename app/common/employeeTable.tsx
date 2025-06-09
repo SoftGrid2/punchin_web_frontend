@@ -83,7 +83,6 @@ const EmployeeTable = ({
 				setIsLoading(true);
 				if (userId) {
 					const response = await getEmployeeById(userId);
-					console.log("Employee data:", response);
 
 					setSelectedEmployee(response.employee);
 					setAttendance(response.attendance); // ✅ set attendance separately

@@ -94,7 +94,6 @@ export function Leave() {
 
 				// Fetch users
 				const users = await getUsersByCompany(validCompanyId);
-				console.log("Fetched Users:", users);
 				setTotalEmployees(users?.length || 0);
 				setNewEmployees(users || []);
 

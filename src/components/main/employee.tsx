@@ -157,7 +157,6 @@ export function Employee() {
 					validCompanyId,
 					formattedDate
 				);
-				console.log("Fetched Attendance Data:", attendanceData); // Debug API response
 				setCompanyData(
 					attendanceData && attendanceData.daily
 						? attendanceData
