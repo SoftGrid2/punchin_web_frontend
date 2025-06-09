@@ -46,6 +46,7 @@ import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 
 interface DrawerDemoProps {
 	locations?: string[];
+	onClose: () => void;
 }
 
 type LocationType = {
@@ -53,7 +54,7 @@ type LocationType = {
 	coordinates: { lat: number; lng: number }[];
 };
 
-export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
+export function DrawerDemo({ locations = [], onClose }: DrawerDemoProps) {
 	const [formData, setFormData] = React.useState({
 		name: "",
 		email: "",
@@ -231,6 +232,7 @@ export function DrawerDemo({ locations = [] }: DrawerDemoProps) {
 				documents: [],
 			});
 			setPreviewUrl(null);
+			onClose(); 
 		} catch (error: any) {
 			console.error("Error creating user:", error);
 			setSubmitError(error?.message || "Something went wrong.");

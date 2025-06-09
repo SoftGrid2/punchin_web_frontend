@@ -47,7 +47,7 @@ export function Sidebar() {
 		});
 
 		// Redirect to login page
-		window.location.href = "/login";
+		window.location.href = "/auth/panel/sso/admin";
 	};
 
 	const [companyInfo, setCompanyInfo] = useState({
@@ -185,7 +185,7 @@ export function Sidebar() {
 						active={false}
 					/>
 					<NavItem
-						baseHref="#"
+						baseHref="/auth/panel/sso/admin"
 						icon={<LogOutIcon className="h-5 w-5" />}
 						label="Logout"
 						active={false}

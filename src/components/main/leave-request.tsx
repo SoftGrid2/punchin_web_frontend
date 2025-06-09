@@ -7,6 +7,7 @@ import { approveLeaveRequest, rejectLeaveRequest } from "../../../utils/api";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 interface Leave {
+	totalDays: ReactNode;
 	status: ReactNode;
 	userId: ReactNode;
 	leaveId: string;
@@ -141,14 +142,32 @@ export default function LeaveRequestCard({
 				</div>
 
 				{/* Reason */}
-				<div className="px-4 pb-4">
-					<p className="text-gray-800 font-medium mb-1">Reason</p>
-					<p className="text-gray-600">{leave.reason}</p>
+				<div className="px-4 pb-4 flex items-start gap-40">
+					<div>
+						<p className="text-gray-800 font-medium mb-1">Reason</p>
+						<p className="text-gray-600">{leave.reason || "N/A"}</p>
+					</div>
+					<div>
+						<p className="text-gray-800 font-medium mb-1">Total Days</p>
+						<p className="text-gray-600">{leave.totalDays ?? "0"}</p>
+					</div>
 				</div>
 				<div className="px-4 pb-4">
 					<p className="text-gray-800 font-medium mb-2">Status</p>
-					<span className="bg-amber-100 text-amber-800 hover:bg-amber-200  px-4 py-2 rounded-full text-sm">
-						{leave.status}
+					<span>
+						{leave.status === "Approved" ? (
+							<span className="bg-green-100 text-green-800 hover:bg-green-200 px-4 py-2 rounded-full text-sm">
+								{leave.status}
+							</span>
+						) : leave.status === "Rejected" ? (
+							<span className="bg-red-100 text-red-800 hover:bg-red-200 px-4 py-2 rounded-full text-sm">
+								{leave.status}
+							</span>
+						) : (
+							<span className="bg-amber-100 text-amber-800 hover:bg-amber-200 px-4 py-2 rounded-full text-sm">
+								{leave.status}
+							</span>
+						)}
 					</span>
 				</div>
 

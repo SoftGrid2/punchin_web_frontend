@@ -353,6 +353,131 @@ export async function createUser(formData: FormData, companyId: string) {
 	}
 }
 
+// Update User function
+export async function updateUser(
+	companyId: string,
+	userData: {
+		userId: string;
+		name?: string;
+		email?: string;
+		password?: string;
+		phoneNo?: string;
+		department?: string;
+		address?: string;
+		startTime?: string;
+		endTime?: string;
+		noofLeaves?: number;
+		locationIndex?: number;
+	},
+	profileImage?: File
+) {
+	try {
+		const token = getCookie("token");
+		if (!token) {
+			throw new Error("No authentication token found");
+		}
+
+		const formData = new FormData();
+		formData.append("userId", userData.userId);
+		if (userData.name) formData.append("name", userData.name);
+		if (userData.email) formData.append("email", userData.email);
+		if (userData.password) formData.append("password", userData.password);
+		if (userData.phoneNo) formData.append("phoneNo", userData.phoneNo);
+		if (userData.department) formData.append("department", userData.department);
+		if (userData.address) formData.append("address", userData.address);
+		if (userData.startTime) formData.append("startTime", userData.startTime);
+		if (userData.endTime) formData.append("endTime", userData.endTime);
+		if (userData.noofLeaves !== undefined)
+			formData.append("noofLeaves", userData.noofLeaves.toString());
+		if (userData.locationIndex !== undefined)
+			formData.append("locationIndex", userData.locationIndex.toString());
+		if (profileImage) formData.append("profileImage", profileImage);
+
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/user/${companyId}`,
+			{
+				method: "PUT",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"x-client-framework": "next",
+				},
+				credentials: "include",
+				body: formData,
+			}
+		);
+
+		if (!res.ok) {
+			const errorData = await res.json();
+			throw new Error(
+				`API Error: ${res.status} ${errorData.error || res.statusText}`
+			);
+		}
+
+		return await res.json();
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		// if (error instanceof Error) {
+		// 	if (error instanceof Error) {
+		// 		if (error instanceof Error) {
+		// 			if (error instanceof Error) {
+		// 				if (error instanceof Error) {
+		// 					throw new Error(
+		// 						error.message || "Network error. Please try again."
+		// 					);
+		// 				} else {
+		// 					throw new Error("Network error. Please try again.");
+		// 				}
+		// 			} else {
+		// 				throw new Error("Network error. Please try again.");
+		// 			}
+		// 		} else {
+		// 			throw new Error("Network error. Please try again.");
+		// 		}
+		// 	} else {
+		// 		throw new Error("Network error. Please try again.");
+		// 	}
+		// } else {
+		// 	throw new Error("Network error. Please try again.");
+		// }
+	}
+}
+
+// Delete User function
+export async function deleteUser(companyId: string, userId: string) {
+	try {
+		const token = getCookie("token");
+		if (!token) {
+			throw new Error("No authentication token found");
+		}
+
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/user/${companyId}`,
+			{
+				method: "DELETE",
+				headers: {
+					Authorization: `Bearer ${token}`,
+					"Content-Type": "application/json",
+					"x-client-framework": "next",
+				},
+				credentials: "include",
+				body: JSON.stringify({ userId }),
+			}
+		);
+
+		if (!res.ok) {
+			const errorData = await res.json();
+			throw new Error(
+				`API Error: ${res.status} ${errorData.error || res.statusText}`
+			);
+		}
+
+		return await res.json();
+	} catch (error) {
+		console.error("API Fetch Error:", error);
+		//  throw new Error(error.message || "Network error. Please try again.");
+	}
+}
+
 export const getUserActivityStats = async (companyId: string) => {
 	try {
 		const token = getCookie("token"); // Get token from localStorage

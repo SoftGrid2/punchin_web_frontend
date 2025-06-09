@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation"; // ✅ use Next.js router
 import { MapPin, UserPlus2 } from "lucide-react";
-import { motion } from "framer-motion"; 
+import { motion } from "framer-motion";
 
 interface CompleteProfileModalProps {
 	onClose: () => void;
@@ -12,7 +12,7 @@ interface CompleteProfileModalProps {
 const CompleteProfileModal: React.FC<CompleteProfileModalProps> = ({
 	onClose,
 }) => {
-	const router = useRouter(); // ✅ use Next.js router
+	const router = useRouter();
 
 	const handleContinue = () => {
 		const userCookie = JSON.parse(
@@ -23,28 +23,30 @@ const CompleteProfileModal: React.FC<CompleteProfileModalProps> = ({
 				)
 			)
 		);
-		const { id, companyId, companyName } = userCookie;
-		const url = `/company-registration?id=${id}&companyId=${companyId}&companyName=${companyName}`;
+		const { id, companyId, companyName, role } = userCookie;
+		const url = `company-registration?id=${id}&companyId=${companyId}&companyName=${encodeURIComponent(
+			companyName
+		)}&role=${encodeURIComponent(role)}`;
 		router.push(url);
 	};
 
-	const handleSkip = () => {
-		const userCookie = JSON.parse(
-			decodeURIComponent(
-				document.cookie.replace(
-					/(?:(?:^|.*;\s*)user\s*=\s*([^;]*).*$)|^.*$/,
-					"$1"
-				)
-			)
-		);
-		const { id, companyId, companyName } = userCookie;
-		const url = `/dashboard?id=${id}&companyId=${companyId}&companyName=${companyName}`;
+	// const handleSkip = () => {
+	// 	const userCookie = JSON.parse(
+	// 		decodeURIComponent(
+	// 			document.cookie.replace(
+	// 				/(?:(?:^|.*;\s*)user\s*=\s*([^;]*).*$)|^.*$/,
+	// 				"$1"
+	// 			)
+	// 		)
+	// 	);
+	// 	const { id, companyId, companyName } = userCookie;
+	// 	const url = `/dashboard?id=${id}&companyId=${companyId}&companyName=${companyName}`;
 
-		onClose();
-		setTimeout(() => {
-			router.push(url);
-		}, 100);
-	};
+	// 	onClose();
+	// 	setTimeout(() => {
+	// 		router.push(url);
+	// 	}, 100);
+	// };
 
 	return (
 		<div className="fixed  inset-0 bg-black/20 bg-opacity-50 flex justify-center items-center z-50">
@@ -79,11 +81,11 @@ const CompleteProfileModal: React.FC<CompleteProfileModalProps> = ({
 					</li>
 				</ul>
 				<div className="flex justify-end gap-12">
-					<button
+					{/* <button
 						onClick={handleSkip}
 						className="bg-white text-[#2C4EFF] px-12 py-2 rounded hover:bg-gray-100 transition cursor-pointer">
 						Skip
-					</button>
+					</button> */}
 					<button
 						onClick={handleContinue}
 						className="bg-white text-[#2C4EFF] px-12 py-2 rounded hover:bg-gray-100 transition cursor-pointer">

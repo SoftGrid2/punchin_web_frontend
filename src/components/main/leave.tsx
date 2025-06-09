@@ -1,18 +1,7 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import {
-	getUsersByCompany,
-	getTotalLeavesByCompany,
-	getCompanyData,
-	getUserActivityStats,
-	getCompanyLeaveRequests,
-	getCompanyRequests,
-} from "utils/api";
-import jsPDF from "jspdf";
-import * as XLSX from "xlsx";
-import { useSearchParams } from "next/navigation";
-import EmployeeTable from "../../../app/common/employeeTable";
-import { Employee } from "utils/extras/types/types";
+import React, { ReactNode, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { getTotalLeavesByCompany,getUsersByCompany,getCompanyData } from "utils/api";
 import {
 	Breadcrumb,
 	BreadcrumbList,
@@ -21,140 +10,60 @@ import {
 } from "@/components/ui/utilitycomponents/breadcrumb";
 import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import StatsGrid from "../../../app/common/statCards";
-import Image from "next/image";
+import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
+import { Table as TableIcon, Search } from "lucide-react";
+import {
+	Table,
+	TableHeader,
+	TableRow,
+	TableHead,
+	TableBody,
+	TableCell,
+} from "./table";
+import { Input } from "./input";
+import LeaveRequestCard from "./leave-request";
+import { Badge } from "./badge";
+import { User } from "next-auth";
+
+interface LeaveRequest {
+	applyDate: ReactNode;
+	type: string;
+	count: number;
+	appliedDate: string;
+	userId: string;
+	name: string;
+	role: string;
+	status: "Approved" | "Rejected" | "Requested";
+	profileImage?: string;
+	leaveId?: string;
+	employeeId?: string;
+	date?: string;
+	startDate?: string;
+	endDate?: string;
+	leaveReason?: string;
+	totalDays?: number | string;
+}
+
+interface LeaveApiResponse {
+	leaveRecords: LeaveRequest[];
+	totalLeaves: number;
+}
 
 export function Leave() {
 	const [totalEmployees, setTotalEmployees] = useState<number | null>(null);
 	const [newEmployees, setNewEmployees] = useState<number | null>(null);
 	const [totalLeaves, setTotalLeaves] = useState<number | null>(null);
-	const [companyData, setCompanyData] = useState<any[]>([]);
-	const [inactiveUsers, setInactiveUsers] = useState<number | null>(null);
-	const [activeUsers, setActiveUsers] = useState<number | null>(null);
-	const [companyRequests, setCompanyRequests] = useState<any[]>([]);
-	const [departments, setDepartments] = useState<string[]>([]);
-
-	const [employees, setEmployees] = useState<Employee[]>([]);
-
-	interface LeaveRequest {
-		type: string;
-		count: number;
-		appliedDate: string;
-	}
-
-	const [LeaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
-	const [selectedDepartment, setSelectedDepartment] = useState("all");
-	const [attendanceStats, setAttendanceStats] = useState({
-		FullDay: 0,
-		EarlyLeave: 0,
-		LateIn: 0,
-		Absent: 0,
-		OnTime: 0,
-	});
-
-	const handleExport = async (format: string) => {
-		if (!validCompanyId) {
-			console.warn("⚠️ No companyId found in Cookie, skipping export.");
-			return;
-		}
-
-		try {
-			// ✅ Fetch Data
-			const users = (await getUsersByCompany(validCompanyId)) || []; // Ensure users is an array
-			const leaveData = (await getTotalLeavesByCompany(validCompanyId)) || {
-				leaveRecords: [],
-			};
-			const userStats = (await getUserActivityStats(validCompanyId)) || {
-				attendanceStats: {},
-			};
-
-			// ✅ Combine Data Safely
-			const exportData = users.map(
-				(user: {
-					name: any;
-					email: any;
-					department: any;
-					id: string | number;
-				}) => ({
-					Name: user.name || "N/A",
-					Email: user.email || "N/A",
-					Department: user.department || "N/A",
-					Leaves:
-						leaveData.leaveRecords.find(
-							(leave: { userId: string | number }) => leave.userId === user.id
-						)?.totalLeaves || 0,
-					Status: userStats.attendanceStats?.[user.id]?.status || "N/A", // ✅ Prevent undefined errors
-				})
-			);
-
-			// ✅ Export Based on Selected Format
-			if (format === "csv") {
-				exportToCSV(exportData);
-			} else if (format === "pdf") {
-				exportToPDF(exportData);
-			} else if (format === "excel") {
-				exportToExcel(exportData);
-			}
-		} catch (error) {
-			console.error("❌ Error exporting data:", error);
-		}
-	};
-
-	// 🔹 Export as CSV
-	const exportToCSV = (data: any[]) => {
-		const csvContent =
-			"data:text/csv;charset=utf-8," +
-			[
-				"Name,Email,Department,Leaves,Status",
-				...data.map((d) => Object.values(d).join(",")),
-			].join("\n");
-
-		const encodedUri = encodeURI(csvContent);
-		const link = document.createElement("a");
-		link.setAttribute("href", encodedUri);
-		link.setAttribute("download", "company_data.csv");
-		document.body.appendChild(link);
-		link.click();
-	};
-
-	// 🔹 Export as PDF
-	const exportToPDF = (data: any[]) => {
-		const doc = new jsPDF();
-		doc.text("Company Data", 10, 10);
-		data.forEach((d, i) => {
-			doc.text(
-				`${i + 1}. ${d.Name} - ${d.Email} - ${d.Department} - ${d.Leaves} - ${
-					d.Status
-				}`,
-				10,
-				20 + i * 10
-			);
-		});
-		doc.save("company_data.pdf");
-	};
-
-	// 🔹 Export as Excel
-	const exportToExcel = (data: any) => {
-		const ws = XLSX.utils.json_to_sheet(data);
-		const wb = XLSX.utils.book_new();
-		XLSX.utils.book_append_sheet(wb, ws, "CompanyData");
-		const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-		const dataBlob = new Blob([excelBuffer], {
-			type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-		});
-		saveAs(dataBlob, "company_data.xlsx");
-	};
-
-	interface LeaveRecord {
-		name: string;
-		date?: string;
-		status?: string;
-	}
-
-	const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
-
-	// Define dailyAttendance as an empty array initially
+	const [leaveRecords, setLeaveRecords] = useState<LeaveRequest[]>([]);
 	const [companyId, setCompanyId] = useState<string | null>(null);
 	const [userId, setUserId] = useState<string | null>(null);
+	const [isLoading, setIsLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const [showModal, setShowModal] = useState(false);
+	const [selectedLeave, setSelectedLeave] = useState<LeaveRequest | null>(null);
+	const [searchTerm, setSearchTerm] = useState<string>("");
+	const [companyData, setCompanyData] = useState<any[]>([]); 
+
+	const pathname = usePathname();
 
 	useEffect(() => {
 		const user = getUserFromCookie();
@@ -172,73 +81,67 @@ export function Leave() {
 			return;
 		}
 
-		const fetchStatsAndAttendance = async () => {
+		const fetchLeaveStats = async () => {
+			setIsLoading(true);
+			setError(null);
 			try {
-				// ✅ Fetch Total Employees
+				// Fetch leave data
+				const leaveData: LeaveApiResponse = await getTotalLeavesByCompany(
+					validCompanyId
+				);
+				setLeaveRecords(leaveData.leaveRecords || []);
+				setTotalLeaves(leaveData.totalLeaves || 0);
+
+				// Fetch users
 				const users = await getUsersByCompany(validCompanyId);
+				console.log("Fetched Users:", users);
 				setTotalEmployees(users?.length || 0);
-				setEmployees(users || []);
-				const uniqueDepartments = [
-					...new Set(
-						users
-							.map((user: { department: any }) => user.department)
-							.filter(Boolean)
-					),
-				];
-				setDepartments(uniqueDepartments as string[]);
-				// ✅ Fetch Total Leaves
-				const leaveData = await getTotalLeavesByCompany(validCompanyId);
-				setLeaveRecords(leaveData?.leaveRecords || []); // Set leave records here
-				setTotalLeaves(leaveData?.totalLeaves || 0);
+				setNewEmployees(users || []);
 
-				// ✅ Fetch Active vs Inactive Users
-				const userStats = await getUserActivityStats(validCompanyId);
+			
 
-				if (userStats) {
-					setActiveUsers(userStats.activeUsers || 0);
-					setInactiveUsers(userStats.inactiveUsers || 0);
-					setAttendanceStats(userStats.attendanceStats || {}); // Ensure it's an object
-				}
-
-				// ✅ Calculate New Employees (Joined in the Last 30 Days)
+				// Calculate new employees (joined in the last 30 days)
 				const today = new Date();
 				const thirtyDaysAgo = new Date();
 				thirtyDaysAgo.setDate(today.getDate() - 30);
-
 				const newEmployeesCount = users?.filter(
-					(user: { createdAt: string | number | Date }) =>
-						new Date(user.createdAt) >= thirtyDaysAgo
+					(user: User & { createdAt: string }) => new Date(user.createdAt) >= thirtyDaysAgo
 				).length;
 				setNewEmployees(newEmployeesCount || 0);
 
-				// ✅ Fetch Daily Attendance
+				// Fetch daily attendance
 				const formattedDate = today.toISOString().split("T")[0]; // YYYY-MM-DD format
 				const attendanceData = await getCompanyData(
 					validCompanyId,
 					formattedDate
 				);
 				setCompanyData(attendanceData || []);
-
-				// Fetch Total Requests
-				const companyRequests = await getCompanyRequests(validCompanyId);
-				setCompanyRequests(companyRequests.requests || []);
-
-				//✅ Fetch Leave Requests for the Company
-				const leaveRequests = await getCompanyLeaveRequests(validCompanyId);
-				setLeaveRequests(leaveRequests.requests || []);
 			} catch (error) {
-				console.error("Error fetching stats & daily attendance:", error);
+				console.error("❌ Error fetching data:", error);
+				setError("Failed to load data. Please try again.");
+			} finally {
+				setIsLoading(false);
 			}
 		};
 
-		fetchStatsAndAttendance();
+		fetchLeaveStats();
 	}, [validCompanyId]);
+
+	const handleBadgeClick = (leave: LeaveRequest) => {
+		setSelectedLeave(leave);
+		setShowModal(true);
+	};
+
+	// Filter leave records based on search term
+	const filteredLeaveRecords = leaveRecords.filter((leave) =>
+		[leave.name, leave.role]
+			.filter(Boolean)
+			.some((field) => field.toLowerCase().includes(searchTerm.toLowerCase()))
+	);
 
 	return (
 		<div className="relative space-y-6">
-			<h1 className="text-2xl font-bold text-indigo-600">
-				Employee Attendance
-			</h1>
+			<h1 className="text-2xl font-bold text-indigo-600"> Leave Management</h1>
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
@@ -246,7 +149,6 @@ export function Leave() {
 					</BreadcrumbItem>
 					<BreadcrumbItem>
 						<span className="mx-2">/</span>
-
 						<BreadcrumbLink href="/leave" className="text-indigo-600">
 							Leave
 						</BreadcrumbLink>
@@ -262,17 +164,155 @@ export function Leave() {
 				loading={false}
 			/>
 
-			{/* Employee Table */}
-			<EmployeeTable
-				employees={employees}
-				departments={departments}
-				companyId={companyId || ""}
-				showNotification={false}
-				selectedEmployee={undefined}
-			/>
+			{/* Search Bar */}
+			<div
+				className={`relative w-full transition-all duration-300 ${
+					pathname === "/leave"
+						? "w-full"
+						: pathname !== "/dashboard"
+						? "lg:w-[600px] xl:w-[900px]"
+						: "lg:w-[450px] xl:w-[800px]"
+				}`}>
+				<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+				<Input
+					placeholder="Search by Name, Role..."
+					className="pl-9 bg-white w-full transition-all duration-300"
+					value={searchTerm}
+					onChange={(e) => setSearchTerm(e.target.value)}
+				/>
+			</div>
+
+			{/* Leave Requests Table */}
+			<div className="bg-white rounded-lg shadow-sm overflow-hidden">
+				{isLoading ? (
+					<div className="text-center py-4">Loading leave requests...</div>
+				) : error ? (
+					<div className="text-center py-4 text-red-500">{error}</div>
+				) : (
+					<Table className="w-full">
+						<TableHeader>
+							<TableRow className="bg-gray-100">
+								<TableHead className="text-center w-[100px]">Profile</TableHead>
+								<TableHead className="text-center w-[140px]">User ID</TableHead>
+								<TableHead className="text-center w-[200px]">Name</TableHead>
+								<TableHead className="text-center w-[160px]">Role</TableHead>
+								<TableHead className="text-center w-[180px]">
+									 Date of Request
+								</TableHead>
+								<TableHead className="text-center w-[160px]">Status</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{filteredLeaveRecords.length > 0 ? (
+								filteredLeaveRecords.map((leave, index) => {
+									const profileUrl = leave.profileImage
+										? leave.profileImage.startsWith("http")
+											? leave.profileImage
+											: `${
+													process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
+													"https://default-url.com"
+											  }/${leave.profileImage}`
+										: null;
+
+									return (
+										<TableRow key={index}>
+											<TableCell className="text-center">
+												<Avatar className="ml-6 flex items-center justify-center w-8 h-8">
+													{profileUrl ? (
+														<AvatarImage
+															src={profileUrl}
+															alt={leave.name}
+															className="w-8 h-8 rounded-full"
+														/>
+													) : (
+														<AvatarFallback className="flex items-center justify-center w-8 h-8 bg-gray-200 rounded-full">
+															{leave.name?.charAt(0).toUpperCase()}
+														</AvatarFallback>
+													)}
+												</Avatar>
+											</TableCell>
+											<TableCell className="text-center">
+												{leave.userId}
+											</TableCell>
+											<TableCell className="text-center">
+												{leave.name}
+											</TableCell>
+											<TableCell className="text-center">
+												{leave.role}
+											</TableCell>
+											<TableCell className="text-center">
+												{leave.applyDate}
+											</TableCell>
+											<TableCell className="text-center">
+												<button
+													onClick={() => handleBadgeClick(leave)}
+													className="focus:outline-none cursor-pointer">
+													{leave.status === "Approved" ? (
+														<Badge
+															variant="outline"
+															className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">
+															Approved
+														</Badge>
+													) : leave.status === "Rejected" ? (
+														<Badge variant="destructive">Rejected</Badge>
+													) : leave.status === "Requested" ? (
+														<Badge
+															variant="outline"
+															className="bg-blue-100 text-blue-800 hover:bg-blue-200">
+															Pending
+														</Badge>
+													) : null}
+												</button>
+											</TableCell>
+										</TableRow>
+									);
+								})
+							) : (
+								<TableRow>
+									<TableCell
+										colSpan={6}
+										className="text-center py-4 text-gray-500">
+										No leave requests found.
+									</TableCell>
+								</TableRow>
+							)}
+						</TableBody>
+					</Table>
+				)}
+			</div>
+
+			{/* Leave Request Modal */}
+			{showModal && selectedLeave && (
+				<LeaveRequestCard
+					leave={{
+						userId: selectedLeave.userId || "",
+						leaveId: selectedLeave.leaveId || "",
+						employeeId: selectedLeave.employeeId || "",
+						date: selectedLeave.date || "",
+						type: selectedLeave.type || "",
+						startDate: selectedLeave.startDate || "",
+						endDate: selectedLeave.endDate || "",
+						leaveReason: selectedLeave.leaveReason || "",
+						applyDate: selectedLeave.applyDate ? String(selectedLeave.applyDate) : "",
+						reason: selectedLeave.leaveReason || "",
+						status: selectedLeave.status || "Unknown",
+						totalDays: selectedLeave.totalDays || 0,
+					}}
+					employee={{
+						name: selectedLeave.name || "",
+						role: selectedLeave.role || "",
+						profileImage: selectedLeave.profileImage || "",
+					}}
+					onClose={() => {
+						setSelectedLeave(null);
+						setShowModal(false);
+					}}
+				/>
+			)}
 		</div>
 	);
 }
+
 function StatCard({
 	icon,
 	title,
@@ -296,13 +336,12 @@ function StatCard({
 			<h3 className="text-gray-600 text-sm mb-1">{title}</h3>
 			<div className="flex items-center justify-between">
 				<div className="text-3xl font-bold">{value}</div>
-				<Image src={image} alt="trend" className="h-10 w-10" />
+				<img src={image} alt="trend" className="h-10 w-10" />
 			</div>
 		</div>
 	);
 }
 
-export default StatCard;
 function LeaveIcon(props: React.SVGProps<SVGSVGElement>) {
 	return (
 		<svg
@@ -322,7 +361,4 @@ function LeaveIcon(props: React.SVGProps<SVGSVGElement>) {
 			<line x1="3" x2="21" y1="10" y2="10" />
 		</svg>
 	);
-}
-function saveAs(dataBlob: Blob, arg1: string) {
-	throw new Error("Function not implemented.");
 }

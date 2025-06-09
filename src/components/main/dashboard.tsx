@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo } from "react";
 import { useState, useEffect } from "react";
-
+import Cookies from "js-cookie";
 import StatsGrid from "../../../app/common/statCards";
 import ChartsGrid from "../../../app/common/Charts";
 import CompleteProfileModal from "@/components/main/companyProfile";
@@ -17,9 +17,8 @@ import {
 	getCompanyData,
 	getUserActivityStats,
 	getCompanyLeaveRequests,
+	getCompanyProfile,
 } from "utils/api";
-import jsPDF from "jspdf";
-import * as XLSX from "xlsx";
 import { useSearchParams } from "next/navigation";
 import EmployeeTable from "../../../app/common/employeeTable";
 import { Employee } from "utils/extras/types/types";
@@ -56,109 +55,134 @@ export function EmployeeDashboard() {
 	});
 	const router = useRouter();
 
-	const handleExport = async (format: string) => {
-		if (!validCompanyId) {
-			console.warn("⚠️ No companyId found in URL, skipping export.");
-			return;
-		}
+	// const handleExport = async (format: string) => {
+	// 	if (!validCompanyId) {
+	// 		console.warn("⚠️ No companyId found in URL, skipping export.");
+	// 		return;
+	// 	}
 
-		try {
-			// ✅ Fetch Data
-			const users = (await getUsersByCompany(validCompanyId)) || []; // Ensure users is an array
-			const leaveData = (await getTotalLeavesByCompany(validCompanyId)) || {
-				leaveRecords: [],
-			};
-			const userStats = (await getUserActivityStats(validCompanyId)) || {
-				attendanceStats: {},
-			};
+	// 	try {
+	// 		// ✅ Fetch Data
+	// 		const users = (await getUsersByCompany(validCompanyId)) || []; // Ensure users is an array
+	// 		const leaveData = (await getTotalLeavesByCompany(validCompanyId)) || {
+	// 			leaveRecords: [],
+	// 		};
+	// 		const userStats = (await getUserActivityStats(validCompanyId)) || {
+	// 			attendanceStats: {},
+	// 		};
 
-			// ✅ Combine Data Safely
-			const exportData = users.map(
-				(user: {
-					name: any;
-					email: any;
-					department: any;
-					id: string | number;
-				}) => ({
-					Name: user.name || "N/A",
-					Email: user.email || "N/A",
-					Department: user.department || "N/A",
-					Leaves:
-						leaveData.leaveRecords.find(
-							(leave: { userId: string | number }) => leave.userId === user.id
-						)?.totalLeaves || 0,
-					Status: userStats.attendanceStats?.[user.id]?.status || "N/A", // ✅ Prevent undefined errors
-				})
-			);
+	// 		// ✅ Combine Data Safely
+	// 		const exportData = users.map(
+	// 			(user: {
+	// 				name: any;
+	// 				email: any;
+	// 				department: any;
+	// 				id: string | number;
+	// 			}) => ({
+	// 				Name: user.name || "N/A",
+	// 				Email: user.email || "N/A",
+	// 				Department: user.department || "N/A",
+	// 				Leaves:
+	// 					leaveData.leaveRecords.find(
+	// 						(leave: { userId: string | number }) => leave.userId === user.id
+	// 					)?.totalLeaves || 0,
+	// 				Status: userStats.attendanceStats?.[user.id]?.status || "N/A", // ✅ Prevent undefined errors
+	// 			})
+	// 		);
 
-			// ✅ Export Based on Selected Format
-			if (format === "csv") {
-				exportToCSV(exportData);
-			} else if (format === "pdf") {
-				exportToPDF(exportData);
-			} else if (format === "excel") {
-				exportToExcel(exportData);
-			}
-		} catch (error) {
-			console.error("❌ Error exporting data:", error);
-		}
-	};
+	// 		// ✅ Export Based on Selected Format
+	// 		// if (format === "csv") {
+	// 		// 	exportToCSV(exportData);
+	// 		// } else if (format === "pdf") {
+	// 		// 	exportToPDF(exportData);
+	// 		// } else if (format === "excel") {
+	// 		// 	exportToExcel(exportData);
+	// 		// }
+	// 	} catch (error) {
+	// 		console.error("❌ Error exporting data:", error);
+	// 	}
+	// };
 
-	// 🔹 Export as CSV
-	const exportToCSV = (data: any[]) => {
-		const csvContent =
-			"data:text/csv;charset=utf-8," +
-			[
-				"Name,Email,Department,Leaves,Status",
-				...data.map((d) => Object.values(d).join(",")),
-			].join("\n");
+	// // 🔹 Export as CSV
+	// const exportToCSV = (data: any[]) => {
+	// 	const csvContent =
+	// 		"data:text/csv;charset=utf-8," +
+	// 		[
+	// 			"Name,Email,Department,Leaves,Status",
+	// 			...data.map((d) => Object.values(d).join(",")),
+	// 		].join("\n");
 
-		const encodedUri = encodeURI(csvContent);
-		const link = document.createElement("a");
-		link.setAttribute("href", encodedUri);
-		link.setAttribute("download", "company_data.csv");
-		document.body.appendChild(link);
-		link.click();
-	};
+	// 	const encodedUri = encodeURI(csvContent);
+	// 	const link = document.createElement("a");
+	// 	link.setAttribute("href", encodedUri);
+	// 	link.setAttribute("download", "company_data.csv");
+	// 	document.body.appendChild(link);
+	// 	link.click();
+	// };
 
-	// 🔹 Export as PDF
-	const exportToPDF = (data: any[]) => {
-		const doc = new jsPDF();
-		doc.text("Company Data", 10, 10);
-		data.forEach((d, i) => {
-			doc.text(
-				`${i + 1}. ${d.Name} - ${d.Email} - ${d.Department} - ${d.Leaves} - ${
-					d.Status
-				}`,
-				10,
-				20 + i * 10
-			);
-		});
-		doc.save("company_data.pdf");
-	};
+	// // 🔹 Export as PDF
+	// const exportToPDF = (data: any[]) => {
+	// 	const doc = new jsPDF();
+	// 	doc.text("Company Data", 10, 10);
+	// 	data.forEach((d, i) => {
+	// 		doc.text(
+	// 			`${i + 1}. ${d.Name} - ${d.Email} - ${d.Department} - ${d.Leaves} - ${
+	// 				d.Status
+	// 			}`,
+	// 			10,
+	// 			20 + i * 10
+	// 		);
+	// 	});
+	// 	doc.save("company_data.pdf");
+	// };
 
-	// 🔹 Export as Excel
-	const exportToExcel = (data: any) => {
-		const ws = XLSX.utils.json_to_sheet(data);
-		const wb = XLSX.utils.book_new();
-		XLSX.utils.book_append_sheet(wb, ws, "CompanyData");
-		const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-		const dataBlob = new Blob([excelBuffer], {
-			type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-		});
-		saveAs(dataBlob, "company_data.xlsx");
-	};
+	// // 🔹 Export as Excel
+	// const exportToExcel = (data: any) => {
+	// 	const ws = XLSX.utils.json_to_sheet(data);
+	// 	const wb = XLSX.utils.book_new();
+	// 	XLSX.utils.book_append_sheet(wb, ws, "CompanyData");
+	// 	const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+	// 	const dataBlob = new Blob([excelBuffer], {
+	// 		type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	// 	});
+	// 	saveAs(dataBlob, "company_data.xlsx");
+	// };
 
 	useEffect(() => {
-		setShowModal(true);
+		let timer: NodeJS.Timeout;
 
-		// Auto-close after 10 seconds
-		const timer = setTimeout(() => {
-			setShowModal(false);
-		}, 600000); // 10 seconds
+		const checkCompanyProfile = async () => {
+			try {
+				const userCookie = Cookies.get("userInfo");
+				if (!userCookie) return;
 
-		// Cleanup timer if component unmounts
-		return () => clearTimeout(timer);
+				const parsedUser = JSON.parse(userCookie);
+				const { companyId } = parsedUser;
+				if (!companyId) return;
+
+				const response = await getCompanyProfile(companyId);
+				console.log("Company profile check result:", response);
+
+				if (
+					!response.isProfileComplete &&
+					!localStorage.getItem("profileModalShown")
+				) {
+					setShowModal(true);
+					localStorage.setItem("profileModalShown", "true");
+
+					timer = setTimeout(() => {
+						setShowModal(false);
+						localStorage.removeItem("profileModalShown");
+					}, 600000); // 10 minutes
+				}
+			} catch (error) {
+				console.error("Error checking company profile completeness", error);
+			}
+		};
+
+		checkCompanyProfile();
+
+		return () => clearTimeout(timer); // clean up timer
 	}, []);
 
 	interface LeaveRecord {
@@ -188,8 +212,8 @@ export function EmployeeDashboard() {
 	}, []);
 
 	const validCompanyId = companyId as string;
-	const hasCompanyProfile = Boolean(companyId && companyName);
 
+	//API Calls
 	useEffect(() => {
 		if (!validCompanyId) {
 			console.warn("⚠️ No companyId found in cookie, skipping API call.");

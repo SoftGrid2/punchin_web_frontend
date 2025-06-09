@@ -145,6 +145,10 @@ const EmployeeTable = ({
 	const hidePopoverRoutes = ["/employee", "/leave"];
 	const shouldHidePopover = hidePopoverRoutes.includes(pathname);
 
+	function setIsDrawerOpen(arg0: boolean): void {
+		throw new Error("Function not implemented.");
+	}
+
 	return (
 		<div>
 			{loading || !employees || employees.length === 0 ? (
@@ -195,7 +199,11 @@ const EmployeeTable = ({
 							</Select>
 
 							{/* Add Button or Drawer */}
-							<DrawerDemo />
+							<DrawerDemo
+								onClose={function (): void {
+									setIsDrawerOpen(false);
+								}}
+							/>
 
 							{/* Send Notification Button */}
 							{showNotification && (
@@ -273,13 +281,14 @@ const EmployeeTable = ({
 												onClick={(e) => handleRowClick(e, record)}
 												className="cursor-pointer hover:bg-gray-100">
 												<TableCell className="text-center">
-													<Avatar className="ml-10">
+													<Avatar className="ml-6">
 														{profileUrl ? (
 															<Image
 																src={profileUrl}
 																alt={record.name}
 																width={20}
 																height={20}
+																className="rounded-full object-cover w-full h-full"
 															/>
 														) : (
 															<AvatarFallback>

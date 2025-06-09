@@ -58,6 +58,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 	}, []);
 
 	interface Leave {
+		totalDays: number;
 		userId?: string;
 		userid?: string;
 		leaveId?: string;
@@ -195,7 +196,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 												<div
 													key={index}
 													className="flex items-center justify-between flex-wrap lg:flex-nowrap"
-													onClick={() => handleLeaveClick(item)}>
+													onClick={() => handleLeaveClick({ ...item, totalDays: (item as any).totalDays ?? 0 })}>
 													<div className="flex items-center gap-3">
 														<Avatar>
 															<AvatarFallback>
@@ -242,7 +243,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 									<div
 										key={index}
 										className="flex items-center justify-between flex-wrap lg:flex-nowrap cursor cursor-pointer"
-										onClick={() => handleLeaveClick(item)}>
+										onClick={() => handleLeaveClick({ ...item, totalDays: (item as any).totalDays ?? 0 })}>
 										<div className="flex items-center gap-3">
 											<Avatar>
 												<AvatarFallback>{item.name.charAt(0)}</AvatarFallback>
@@ -350,6 +351,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 								applyDate: selectedLeave.applyDate || "",
 								reason: selectedLeave.leaveReason || "",
 								status: selectedLeave.status || "Unknown",
+								totalDays: selectedLeave.totalDays || 0,
 							}}
 							employee={{
 								name: selectedLeave.name,

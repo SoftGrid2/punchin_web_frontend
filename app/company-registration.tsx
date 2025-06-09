@@ -351,6 +351,23 @@ export default function CompanyRegistration() {
 
 	return (
 		<div className="container mx-auto mb-4">
+			<div className="mb-4 ml-4">
+				<button
+					onClick={() => {
+						const id = "";
+						const companyId = companyDetails.companyId;
+						const companyName = companyDetails.companyName;
+						const role = "";
+						router.push(
+							`/dashboard?id=${id}&companyId=${companyId}&companyName=${encodeURIComponent(
+								companyName ?? ""
+							)}&role=${encodeURIComponent(role ?? "")}`
+						);
+					}}
+					className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+					← Back to Dashboard
+				</button>
+			</div>
 			{/* Progress Steps */}
 			<div className="flex justify-end mb-4 mr-8 mt-4">
 				<div className="flex items-center gap-2">
