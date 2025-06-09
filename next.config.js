@@ -1,16 +1,31 @@
 const isProd = process.env.NODE_ENV === "production";
 
-module.exports = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
 	images: {
-		remotePatterns: [
-			{
-				protocol: isProd ? "https" : "http",
-				hostname: isProd
-					? ["https://punchin.cloud/", "https://www.punchin.cloud"]
-					: "localhost",
-				port: isProd ? "" : "5000",
-				pathname: "/uploads/profiles/**",
-			},
-		],
+		remotePatterns: isProd
+			? [
+					{
+						protocol: "https",
+						hostname: "punchin.cloud",
+						pathname: "/uploads/profiles/**",
+					},
+					{
+						protocol: "https",
+						hostname: "www.punchin.cloud",
+						pathname: "/uploads/profiles/**",
+					},
+			  ]
+			: [
+					{
+						protocol: "http",
+						hostname: "localhost",
+						port: "5000",
+						pathname: "/uploads/profiles/**",
+					},
+			  ],
+		unoptimized: false,
 	},
 };
+
+module.exports = nextConfig;
