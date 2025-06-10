@@ -296,14 +296,18 @@ export function EditUserPopover({
 
 							<div className="w-full md:w-[48%]">
 								<label htmlFor="profileImage">Profile Image</label>
+
 								<input
 									id="profileImage"
 									name="profileImage"
 									type="file"
 									accept="image/*"
 									onChange={handleFileChange}
-									className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm  focus:outline-none "
+									className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none "
 								/>
+								<span className="block text-xs text-gray-500 mt-2 ml-2">
+									Max file size: 2MB
+								</span>
 							</div>
 						</div>
 
