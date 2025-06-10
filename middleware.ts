@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-	const token = request.cookies.get("token");
-	const pathname = request.nextUrl.pathname;
-	const url = request.nextUrl;
+	const token = request.cookies.get("token")?.value || "";
+	const id = request.cookies.get("id")?.value || "";
+	const companyId = request.cookies.get("companyId")?.value || "";
+	const companyName = request.cookies.get("companyName")?.value || "";
+	const role = request.cookies.get("role")?.value || "";
 
-	const id = url.searchParams.get("id") || "";
-	const companyId = url.searchParams.get("companyId") || "";
-	const companyName = url.searchParams.get("companyName") || "";
-	const role = url.searchParams.get("role") || "";
+	const pathname = request.nextUrl.pathname;
 
 	const query = new URLSearchParams({
 		id,

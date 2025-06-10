@@ -11,10 +11,8 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
 	const cookieStore = await cookies();
 	const token = cookieStore.get("token");
-
-	if (!token) {
-		redirect("/not-found");
-	}
+	
+	
 
 	return (
 		<ClientLayout pathname="/dashboard">
