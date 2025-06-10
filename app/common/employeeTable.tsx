@@ -28,6 +28,7 @@ import PopoverModal from "app/popoverModel";
 import attendance from "@/components/main/attendance";
 import { usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 interface EmployeeTableProps {
 	employees: Employee[];
@@ -76,6 +77,8 @@ const EmployeeTable = ({
 		yearly: [],
 	});
 
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
 	// Simulate loading (replace with actual data fetching logic)
 	useEffect(() => {
 		const fetchData = async () => {
@@ -99,6 +102,7 @@ const EmployeeTable = ({
 		if (companyId) {
 			fetchData();
 		}
+		triggerRefresh();
 	}, [companyId, userId]);
 
 	const handleRowClick = (e: React.MouseEvent, employee: any) => {
@@ -280,14 +284,15 @@ const EmployeeTable = ({
 												onClick={(e) => handleRowClick(e, record)}
 												className="cursor-pointer hover:bg-gray-100">
 												<TableCell className="text-center">
-													<Avatar className="ml-6">
+													<Avatar className="ml-10 flex items-center justify-center w-8 h-8 ">
 														{profileUrl ? (
 															<Image
 																src={profileUrl}
 																alt={record.name}
-																width={20}
-																height={20}
+																width={24}
+																height={24}
 																className="rounded-full object-cover w-full h-full"
+																unoptimized
 															/>
 														) : (
 															<AvatarFallback>

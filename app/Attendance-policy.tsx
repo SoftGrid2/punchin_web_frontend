@@ -6,12 +6,14 @@ import {
 	BreadcrumbLink,
 	BreadcrumbList,
 } from "@/components/ui/utilitycomponents/breadcrumb";
+import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
 	createAttendancePolicy,
 	updateAttendancePolicy,
 	fetchAttendancePolicy,
 } from "utils/api";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 export default function AttendancePolicyForm() {
 	const [form, setForm] = useState({
@@ -23,6 +25,8 @@ export default function AttendancePolicyForm() {
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
 	const [policyExists, setPolicyExists] = useState(false);
+
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
 
 	// Fetch existing policy on mount
 	useEffect(() => {
@@ -46,6 +50,7 @@ export default function AttendancePolicyForm() {
 			}
 		}
 		loadPolicy();
+		triggerRefresh();
 	}, []);
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,12 +79,19 @@ export default function AttendancePolicyForm() {
 		} catch (err: any) {
 			setError(err.message || "Something went wrong");
 		}
+		triggerRefresh();
 	};
 
 	return (
 		<div className="space-y-6">
-			<h1 className="text-2xl font-bold text-indigo-600">Policy Setting</h1>
-
+			<div className="flex items-center justify-between mb-4">
+				<h1 className="text-2xl font-bold text-indigo-600">Policy Setting</h1>
+				<button
+					onClick={() => window.location.reload()}
+					className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 rounded-lg hover:text-indigo-700 transition">
+					<RefreshCw className="w-5 h-5 cursor cursor-pointer" />
+				</button>
+			</div>
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>

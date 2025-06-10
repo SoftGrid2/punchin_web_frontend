@@ -17,7 +17,14 @@ import {
 import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import StatsGrid from "../../../app/common/statCards";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
-import { Table as TableIcon, Search, Bell, Edit, Trash } from "lucide-react";
+import {
+	Table as TableIcon,
+	Search,
+	Bell,
+	Edit,
+	Trash,
+	RefreshCw,
+} from "lucide-react";
 import {
 	Table,
 	TableHeader,
@@ -41,7 +48,7 @@ import Image from "next/image";
 import { Badge } from "./badge";
 import { EditUserPopover } from "./edituserPopover";
 import { toast } from "react-toastify";
-import { useEmployeeStore } from "utils/store/useEmployeeStore";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 interface User {
 	email: any;
@@ -77,8 +84,6 @@ interface LeaveRecord {
 }
 
 export function Employee() {
-	const { fetchEmployees } = useEmployeeStore();
-
 	const [totalEmployees, setTotalEmployees] = useState<number | null>(null);
 	const [totalLeaves, setTotalLeaves] = useState<number | null>(null);
 	const [newEmployees, setNewEmployees] = useState<number | null>(null);
@@ -222,11 +227,20 @@ export function Employee() {
 		setSelectedEmployee(null);
 	};
 
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
 	return (
 		<div className="relative space-y-6">
-			<h1 className="text-2xl font-bold text-indigo-600">
-				Employee Attendance
-			</h1>
+			<div className="flex items-center justify-between mb-4">
+				<h1 className="text-2xl font-bold text-indigo-600">
+					Employee Management
+				</h1>
+				<button
+					onClick={() => window.location.reload()}
+					className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 rounded-lg hover:text-indigo-700 transition">
+					<RefreshCw className="w-5 h-5 cursor cursor-pointer" />
+				</button>
+			</div>
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
@@ -353,11 +367,14 @@ export function Employee() {
 
 										const profileUrl = record.profileImage
 											? record.profileImage.startsWith("http")
-												? record.profileImage
+												? record.profileImage.replace("/Uploads/", "/uploads/")
 												: `${
 														process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
-														"https://default-url.com"
-												  }/${record.profileImage}`
+														"http://localhost:5000"
+												  }/${record.profileImage.replace(
+														"/Uploads/",
+														"/uploads/"
+												  )}`
 											: null;
 
 										return (
@@ -506,18 +523,21 @@ export function Employee() {
 								</p>
 								<div className="flex justify-end gap-3">
 									<button
-										className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
+										className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300 cursor cursor-pointer"
 										onClick={() => setDeleteTarget(null)}>
 										Cancel
 									</button>
 									<button
-										className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
+										className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 cursor cursor-pointer"
 										onClick={async () => {
 											try {
 												await deleteUser(validCompanyId, deleteTarget.id);
 
 												// Refresh employees from server (so Dashboard stats are accurate)
-												await fetchEmployees(validCompanyId);
+												const updatedUsers = await getUsersByCompany(
+													validCompanyId
+												);
+												setEmployees(updatedUsers || []);
 
 												toast.success("User deleted successfully");
 												setDeleteTarget(null);
@@ -534,6 +554,7 @@ export function Employee() {
 												}
 												setDeleteTarget(null);
 											}
+											triggerRefresh();
 										}}>
 										Delete
 									</button>

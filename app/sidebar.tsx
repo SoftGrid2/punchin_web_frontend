@@ -16,6 +16,8 @@ import { cn } from "../src/lib/utils";
 import { Avatar, AvatarImage } from "@/components/main/avatar";
 import { getCompanyProfile, logout } from "utils/api";
 import { extractOriginalQueryParams } from "utils/helper/queryUtils";
+import Cookies from "js-cookie";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 export function Sidebar() {
 	const pathname = usePathname();
@@ -68,12 +70,15 @@ export function Sidebar() {
 	const mailtoLink = `mailto:zynotexventures@gmail.com?subject=Assistance Required with Company Profile&body=Dear Zynotex Ventures Support Team,%0D%0A%0D%0AI hope this message finds you well.%0D%0A%0D%0AI am reaching out to request assistance regarding our company profile on your platform.%0D%0A%0D%0APlease find my details below:%0D%0AUser ID: ${userId}%0D%0ACompany ID: ${companyId}%0D%0AIssue: Assistance Required with Company Profile%0D%0A%0D%0AKindly let me know how I can proceed or if any further information is required.%0D%0A%0D%0AThank you for your support.%0D%0A%0D%0ABest regards,%0D%0A[Your Name]`;
 
 	useEffect(() => {
-		const savedUser = localStorage.getItem("userInfo");
+		const savedUser = Cookies.get("userInfo");
 		if (savedUser) {
 			const parsed = JSON.parse(savedUser);
 			useUserStore.getState().setUser(parsed); // ✅ Set Zustand from storage
 		}
 	}, []);
+
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
 
 	useEffect(() => {
 		const fetchCompanyProfile = async () => {
@@ -102,6 +107,7 @@ export function Sidebar() {
 		};
 
 		fetchCompanyProfile();
+		triggerRefresh();
 	}, [companyId]);
 
 	return (

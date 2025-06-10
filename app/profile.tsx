@@ -20,6 +20,7 @@ import { getCompanyProfile, logout } from "utils/api";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import ProfileSkeleton from "@/components/ui/skeleton/ProfileSkeleton";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 export default function Profile() {
 	const [companyId, setCompanyId] = useState<string | null>(null);
@@ -62,6 +63,7 @@ export default function Profile() {
 		};
 	} | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
 
 	useEffect(() => {
 		if (!companyId) {
@@ -93,8 +95,8 @@ export default function Profile() {
 				setIsLoading(false);
 			}
 		};
-
 		fetchCompanyProfile();
+		triggerRefresh();
 	}, [companyId]);
 
 	const companyInfo = data?.companyInfo;

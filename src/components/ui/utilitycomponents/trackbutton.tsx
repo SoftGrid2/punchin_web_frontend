@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { trackUserLocation } from "utils/api";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 interface TrackButtonProps {
 	userId: string;
 }
@@ -10,6 +11,9 @@ export default function TrackButton({ userId }: TrackButtonProps) {
 	const [loading, setLoading] = useState(false);
 	const [success, setSuccess] = useState(false);
 	const [error, setError] = useState("");
+
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
 
 	const handleTrack = async () => {
 		setLoading(true);

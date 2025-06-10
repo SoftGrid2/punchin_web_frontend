@@ -18,6 +18,7 @@ import {
 
 import type { Employee } from "../utils/extras/types/types";
 import Image from "next/image";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 interface Props {
 	employeeId: string;
@@ -55,6 +56,9 @@ const PopoverModal: React.FC<Props> = ({
 		});
 	};
 
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
+
 	useEffect(() => {
 		if (!employeeId || !isOpen) return;
 
@@ -75,6 +79,8 @@ const PopoverModal: React.FC<Props> = ({
 		};
 
 		fetchEmployee();
+		triggerRefresh();
+
 	}, [employeeId, isOpen]);
 
 	if (!isOpen) return null;

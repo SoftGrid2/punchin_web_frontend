@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/utilitycomponents/breadcrumb";
 import StatsGrid from "../../../app/common/statCards";
 import Image from "next/image";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
+import { RefreshCw } from "lucide-react";
 
 export function Attendance() {
 	const [totalEmployees, setTotalEmployees] = useState<number | null>(null);
@@ -170,6 +172,9 @@ export function Attendance() {
 
 	const validCompanyId = companyId as string;
 
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
+
 	useEffect(() => {
 		if (!validCompanyId) {
 			console.warn("⚠️ No companyId found in Cookie, skipping API call.");
@@ -236,12 +241,20 @@ export function Attendance() {
 		};
 
 		fetchStatsAndAttendance();
+		triggerRefresh();
 	}, [validCompanyId]);
 	return (
 		<div className=" space-y-6 ">
-			<h1 className="text-2xl font-bold text-indigo-600">
-				Employee Attendance
-			</h1>
+			<div className="flex items-center justify-between mb-4">
+				<h1 className="text-2xl font-bold text-indigo-600">
+					Employee Attendance
+				</h1>
+				<button
+					onClick={() => window.location.reload()}
+					className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 rounded-lg hover:text-indigo-700 transition">
+					<RefreshCw className="w-5 h-5 cursor cursor-pointer" />
+				</button>
+			</div>
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>

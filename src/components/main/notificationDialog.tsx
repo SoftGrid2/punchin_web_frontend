@@ -11,6 +11,7 @@ import { Input } from "../../../src/components/main/input";
 import { X } from "lucide-react";
 import { createNotification } from "../../../utils/api"; // Import the API function
 import { toast } from "react-toastify";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 export default function NotificationDialog({
 	open,
@@ -35,6 +36,9 @@ export default function NotificationDialog({
 		setFormData({ ...formData, [e.target.id]: e.target.value });
 	};
 
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
+	
 	// ✅ Handle Notification Submit
 	const handleSubmit = async () => {
 
@@ -65,6 +69,7 @@ export default function NotificationDialog({
 		} finally {
 			setLoading(false);
 		}
+		triggerRefresh();
 	};
 
 	return (

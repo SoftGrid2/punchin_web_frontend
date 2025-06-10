@@ -43,6 +43,7 @@ import { useUserStore } from "utils/store/useAuthStore";
 import { useEffect } from "react";
 import Image from "next/image";
 import { getUserFromCookie } from "utils/helper/getUserFromCookie";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 
 interface DrawerDemoProps {
 	locations?: string[];
@@ -146,6 +147,8 @@ export function DrawerDemo({ locations = [], onClose }: DrawerDemoProps) {
 		fetchLocations();
 	}, [companyId]);
 
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
+
 	// Handle Input Changes
 	const handleChange = (e: {
 		target: { name: string; value: string; type: string };
@@ -155,6 +158,8 @@ export function DrawerDemo({ locations = [], onClose }: DrawerDemoProps) {
 		setFormData((prev) => ({ ...prev, [name]: formattedValue }));
 	};
 	const timeOptions = [];
+
+	triggerRefresh();
 
 	for (let hour = 0; hour < 24; hour++) {
 		for (let minutes = 0; minutes < 60; minutes += 30) {
@@ -232,11 +237,12 @@ export function DrawerDemo({ locations = [], onClose }: DrawerDemoProps) {
 				documents: [],
 			});
 			setPreviewUrl(null);
-			onClose(); 
+			onClose();
 		} catch (error: any) {
 			console.error("Error creating user:", error);
 			setSubmitError(error?.message || "Something went wrong.");
 		}
+		triggerRefresh();
 	};
 
 	// Filter out empty strings from locations to prevent invalid SelectItem values

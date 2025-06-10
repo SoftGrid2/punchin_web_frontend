@@ -25,6 +25,7 @@ import { Employee } from "utils/extras/types/types";
 import { useRouter } from "next/navigation";
 import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import Image from "next/image";
+import { RefreshCw } from "lucide-react";
 
 export function EmployeeDashboard() {
 	const [totalEmployees, setTotalEmployees] = useState<number | null>(null);
@@ -284,9 +285,16 @@ export function EmployeeDashboard() {
 
 	return (
 		<div className=" space-y-6 ">
-			<h1 className="text-2xl font-bold text-indigo-600">
-				Employee Attendance
-			</h1>
+			<div className="flex items-center justify-between mb-4">
+				<h1 className="text-2xl font-bold text-indigo-600">
+					Employee Dashboard
+				</h1>
+				<button
+					onClick={() => window.location.reload()}
+					className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 rounded-lg hover:text-indigo-700 transition">
+					<RefreshCw className="w-5 h-5 cursor cursor-pointer" />
+				</button>
+			</div>
 
 			<Breadcrumb>
 				<BreadcrumbList>

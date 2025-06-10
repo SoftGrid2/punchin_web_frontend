@@ -6,6 +6,7 @@ import { ReactNode, useState } from "react";
 import { approveLeaveRequest, rejectLeaveRequest } from "../../../utils/api";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useGlobalRefreshStore } from "utils/store/useGlobalRefreshStore";
 interface Leave {
 	totalDays: ReactNode;
 	status: ReactNode;
@@ -37,8 +38,13 @@ export default function LeaveRequestCard({
 	onClose: () => void;
 }) {
 	const [loading, setLoading] = useState(false);
+	const [isActionDone, setIsActionDone] = useState(false);
+
+	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
 
 	const handleApprove = async () => {
+		if (leave.status === "Approved" || leave.status === "Rejected") return;
+
 		setLoading(true);
 		try {
 			await approveLeaveRequest(leave.leaveId);
@@ -52,7 +58,8 @@ export default function LeaveRequestCard({
 				},
 			});
 
-			onClose(); // Close modal after success
+			onClose();
+			setIsActionDone(true);
 		} catch (error) {
 			toast.error("❌ Failed to approve leave.", {
 				position: "top-right",
@@ -61,9 +68,12 @@ export default function LeaveRequestCard({
 		} finally {
 			setLoading(false);
 		}
+		triggerRefresh();
 	};
 
 	const handleReject = async () => {
+		if (leave.status === "Approved" || leave.status === "Rejected") return;
+
 		setLoading(true);
 		try {
 			await rejectLeaveRequest(leave.leaveId);
@@ -75,6 +85,7 @@ export default function LeaveRequestCard({
 				},
 			});
 			onClose();
+			setIsActionDone(true);
 		} catch (error) {
 			toast.error("❌ Failed to reject leave", {
 				position: "top-right",
@@ -82,6 +93,7 @@ export default function LeaveRequestCard({
 		} finally {
 			setLoading(false);
 		}
+		triggerRefresh();
 	};
 
 	return (
@@ -173,18 +185,48 @@ export default function LeaveRequestCard({
 
 				{/* Buttons */}
 				<div className="px-4 pb-6 flex gap-4">
-					<button
-						className="flex-1 py-2 border border-gray-300 rounded-md text-gray-800 font-medium hover:bg-gray-50 transition-colors cursor-pointer"
-						onClick={handleReject}
-						disabled={loading}>
-						Reject
-					</button>
-					<button
-						className="flex-1 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors cursor-pointer"
-						onClick={handleApprove}
-						disabled={loading}>
-						{loading ? "Processing..." : "Approve"}
-					</button>
+					{leave.status === "Rejected" ? (
+						<>
+							<button
+								disabled
+								className="flex-1 py-2 border border-red-300 rounded-md text-red-500 bg-red-100 cursor-not-allowed">
+								Already Rejected
+							</button>
+							<button
+								disabled
+								className="flex-1 py-2 bg-gray-200 text-gray-500 rounded-md cursor-not-allowed">
+								Approve
+							</button>
+						</>
+					) : leave.status === "Approved" ? (
+						<>
+							<button
+								disabled
+								className="flex-1 py-2 border border-gray-300 rounded-md text-gray-500 bg-gray-200 cursor-not-allowed">
+								Reject
+							</button>
+							<button
+								disabled
+								className="flex-1 py-2 bg-green-100 text-green-600 rounded-md cursor-not-allowed">
+								Already Approved
+							</button>
+						</>
+					) : (
+						<>
+							<button
+								className="flex-1 py-2 border border-gray-300 rounded-md text-gray-800 font-medium hover:bg-gray-50 transition-colors"
+								onClick={handleReject}
+								disabled={loading}>
+								Reject
+							</button>
+							<button
+								className="flex-1 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors"
+								onClick={handleApprove}
+								disabled={loading}>
+								{loading ? "Processing..." : "Approve"}
+							</button>
+						</>
+					)}
 				</div>
 			</div>
 		</div>

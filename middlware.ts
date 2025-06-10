@@ -3,16 +3,36 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
 	const token = request.cookies.get("token");
+	const pathname = request.nextUrl.pathname;
+	const url = request.nextUrl;
 
-	// If token is missing, redirect to not-found page immediately
-	if (!token) {
+	const id = url.searchParams.get("id") || "";
+	const companyId = url.searchParams.get("companyId") || "";
+	const companyName = url.searchParams.get("companyName") || "";
+	const role = url.searchParams.get("role") || "";
+
+	const query = new URLSearchParams({
+		id,
+		companyId,
+		companyName,
+		role,
+	});
+
+	if (token && pathname.startsWith("/auth/panel/sso/admin")) {
+		return NextResponse.redirect(
+			new URL(`/dashboard?${query.toString()}`, request.url)
+		);
+	}
+
+	// Redirect to not-found if not authenticated and trying to access protected routes
+	if (!token && !pathname.startsWith("/auth")) {
 		return NextResponse.redirect(new URL("/not-found", request.url));
 	}
 
-	return NextResponse.next(); // Allow the request to proceed if token is present
+	return NextResponse.next();
 }
 
-// Only apply the middleware to the relevant routes
+// ✅ Apply middleware to all protected + auth routes
 export const config = {
 	matcher: [
 		"/dashboard/:path*",
@@ -20,7 +40,7 @@ export const config = {
 		"/leave/:path*",
 		"/attendance/:path*",
 		"/employee/:path*",
-		"/profile",
 		"/profile/:path*",
+		"/auth/:path*",
 	],
 };

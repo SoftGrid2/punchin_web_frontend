@@ -80,47 +80,46 @@ export function EditUserPopover({
 		}
 	};
 
-    const handleSubmit = async (e: React.FormEvent) => {
-			e.preventDefault();
-			setIsSubmitting(true);
-			setError(null);
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setIsSubmitting(true);
+		setError(null);
 
-			try {
-				const updatedData = {
-					userId: employee.id,
-					name: formData.name,
-					email: formData.email,
-					department: formData.department,
-					address: formData.address,
-					phoneNo: formData.phoneNo,
-					startTime: formData.startTime,
-					endTime: formData.endTime,
-					noofLeaves: formData.noofLeaves
-						? parseInt(formData.noofLeaves)
-						: undefined,
-					locationIndex: formData.locationIndex
-						? parseInt(formData.locationIndex)
-						: undefined,
-					password: formData.password || undefined,
-				};
+		try {
+			const updatedData = {
+				userId: employee.id,
+				name: formData.name,
+				email: formData.email,
+				department: formData.department,
+				address: formData.address,
+				phoneNo: formData.phoneNo,
+				startTime: formData.startTime,
+				endTime: formData.endTime,
+				noofLeaves: formData.noofLeaves
+					? parseInt(formData.noofLeaves)
+					: undefined,
+				locationIndex: formData.locationIndex
+					? parseInt(formData.locationIndex)
+					: undefined,
+				password: formData.password || undefined,
+			};
 
-				const response = await updateUser(companyId, updatedData, profileImage);
-				onUpdate(response.user);
-				toast.success("User updated successfully");
-				onClose();
-			} catch (err) {
-				if (err instanceof Error) {
-					setError(err.message);
-					toast.error(err.message);
-				} else {
-					setError("Failed to update user");
-					toast.error("Failed to update user");
-				}
-			} finally {
-				setIsSubmitting(false);
+			const response = await updateUser(companyId, updatedData, profileImage);
+			onUpdate(response.user);
+			toast.success("User updated successfully");
+			onClose();
+		} catch (err) {
+			if (err instanceof Error) {
+				setError(err.message);
+				toast.error(err.message);
+			} else {
+				setError("Failed to update user");
+				toast.error("Failed to update user");
 			}
-		};
-      
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
 
 	useEffect(() => {
 		const fetchLocations = async () => {
@@ -146,7 +145,7 @@ export function EditUserPopover({
 					<button
 						onClick={onClose}
 						aria-label="Close"
-						className="text-white hover:text-gray-200 transition">
+						className="text-white hover:text-gray-200 transition cursor cursor-pointer">
 						<X className="h-6 w-6" />
 					</button>
 				</div>
@@ -155,7 +154,9 @@ export function EditUserPopover({
 				<div className="p-6 space-y-5 overflow-y-auto max-h-[75vh]">
 					{error && <div className="text-red-500 text-sm">{error}</div>}
 
-					<form onSubmit={handleSubmit} className="space-y-4">
+					<form
+						onSubmit={handleSubmit}
+						className="space-y-4 cursor cursor-pointer">
 						<div>
 							<label htmlFor="name">Name</label>
 							<input
@@ -309,14 +310,14 @@ export function EditUserPopover({
 						<div className="flex justify-end gap-3 pt-4">
 							<button
 								type="button"
-								className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
+								className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 cursor cursor-pointer transition-colors"
 								onClick={onClose}
 								disabled={isSubmitting}>
 								Cancel
 							</button>
 							<button
 								type="submit"
-								className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
+								className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor cursor-pointer transition-colors"
 								disabled={isSubmitting}>
 								{isSubmitting ? "Updating..." : "Update"}
 							</button>

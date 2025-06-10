@@ -196,7 +196,12 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 												<div
 													key={index}
 													className="flex items-center justify-between flex-wrap lg:flex-nowrap"
-													onClick={() => handleLeaveClick({ ...item, totalDays: (item as any).totalDays ?? 0 })}>
+													onClick={() =>
+														handleLeaveClick({
+															...item,
+															totalDays: (item as any).totalDays ?? 0,
+														})
+													}>
 													<div className="flex items-center gap-3">
 														<Avatar>
 															<AvatarFallback>
@@ -243,7 +248,12 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 									<div
 										key={index}
 										className="flex items-center justify-between flex-wrap lg:flex-nowrap cursor cursor-pointer"
-										onClick={() => handleLeaveClick({ ...item, totalDays: (item as any).totalDays ?? 0 })}>
+										onClick={() =>
+											handleLeaveClick({
+												...item,
+												totalDays: (item as any).totalDays ?? 0,
+											})
+										}>
 										<div className="flex items-center gap-3">
 											<Avatar>
 												<AvatarFallback>{item.name.charAt(0)}</AvatarFallback>
@@ -262,18 +272,35 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 												</p>
 											</div>
 										</div>
-										<Badge
-											className={`rounded-md ${
-												item.status === "Pending"
-													? "bg-amber-100 text-amber-800 hover:bg-amber-200"
-													: item.status === "Requested"
-													? "bg-blue-100 text-blue-800 hover:bg-blue-200"
-													: item.status === "Approved"
-													? "bg-green-100 text-green-800 hover:bg-green-200"
-													: ""
-											}`}>
-											{item.status || "Unknown"}
-										</Badge>
+										{item.status === "Approved" && (
+											<Badge
+												variant="outline"
+												className="rounded-md bg-green-100 text-green-800 hover:bg-green-200">
+												Approved
+											</Badge>
+										)}
+
+										{item.status === "Rejected" && (
+											<Badge variant="destructive">Rejected</Badge>
+										)}
+
+										{item.status === "Requested" && (
+											<Badge
+												variant="outline"
+												className="rounded-md bg-blue-100 text-blue-800 hover:bg-blue-200">
+												Pending
+											</Badge>
+										)}
+
+										{!["Approved", "Rejected", "Requested"].includes(
+											item.status
+										) && (
+											<Badge
+												variant="secondary"
+												className="rounded-md bg-gray-200 text-gray-700">
+												Unknown
+											</Badge>
+										)}
 									</div>
 								))
 							) : (

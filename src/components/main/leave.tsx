@@ -1,7 +1,11 @@
 "use client";
 import React, { ReactNode, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { getTotalLeavesByCompany,getUsersByCompany,getCompanyData } from "utils/api";
+import {
+	getTotalLeavesByCompany,
+	getUsersByCompany,
+	getCompanyData,
+} from "utils/api";
 import {
 	Breadcrumb,
 	BreadcrumbList,
@@ -11,7 +15,7 @@ import {
 import { getUserFromCookie } from "utils/helper/getUserFromCookie";
 import StatsGrid from "../../../app/common/statCards";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
-import { Table as TableIcon, Search } from "lucide-react";
+import { Table as TableIcon, Search, RefreshCw } from "lucide-react";
 import {
 	Table,
 	TableHeader,
@@ -61,7 +65,7 @@ export function Leave() {
 	const [showModal, setShowModal] = useState(false);
 	const [selectedLeave, setSelectedLeave] = useState<LeaveRequest | null>(null);
 	const [searchTerm, setSearchTerm] = useState<string>("");
-	const [companyData, setCompanyData] = useState<any[]>([]); 
+	const [companyData, setCompanyData] = useState<any[]>([]);
 
 	const pathname = usePathname();
 
@@ -97,14 +101,13 @@ export function Leave() {
 				setTotalEmployees(users?.length || 0);
 				setNewEmployees(users || []);
 
-			
-
 				// Calculate new employees (joined in the last 30 days)
 				const today = new Date();
 				const thirtyDaysAgo = new Date();
 				thirtyDaysAgo.setDate(today.getDate() - 30);
 				const newEmployeesCount = users?.filter(
-					(user: User & { createdAt: string }) => new Date(user.createdAt) >= thirtyDaysAgo
+					(user: User & { createdAt: string }) =>
+						new Date(user.createdAt) >= thirtyDaysAgo
 				).length;
 				setNewEmployees(newEmployeesCount || 0);
 
@@ -140,7 +143,14 @@ export function Leave() {
 
 	return (
 		<div className="relative space-y-6">
-			<h1 className="text-2xl font-bold text-indigo-600"> Leave Management</h1>
+			<div className="flex items-center justify-between mb-4">
+				<h1 className="text-2xl font-bold text-indigo-600">Leave Management</h1>
+				<button
+					onClick={() => window.location.reload()}
+					className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-600 rounded-lg hover:text-indigo-700 transition">
+					<RefreshCw className="w-5 h-5 cursor cursor-pointer" />
+				</button>
+			</div>
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
@@ -196,7 +206,7 @@ export function Leave() {
 								<TableHead className="text-center w-[200px]">Name</TableHead>
 								<TableHead className="text-center w-[160px]">Role</TableHead>
 								<TableHead className="text-center w-[180px]">
-									 Date of Request
+									Date of Request
 								</TableHead>
 								<TableHead className="text-center w-[160px]">Status</TableHead>
 							</TableRow>
@@ -292,7 +302,9 @@ export function Leave() {
 						startDate: selectedLeave.startDate || "",
 						endDate: selectedLeave.endDate || "",
 						leaveReason: selectedLeave.leaveReason || "",
-						applyDate: selectedLeave.applyDate ? String(selectedLeave.applyDate) : "",
+						applyDate: selectedLeave.applyDate
+							? String(selectedLeave.applyDate)
+							: "",
 						reason: selectedLeave.leaveReason || "",
 						status: selectedLeave.status || "Unknown",
 						totalDays: selectedLeave.totalDays || 0,
