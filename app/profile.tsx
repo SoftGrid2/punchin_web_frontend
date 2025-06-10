@@ -114,7 +114,7 @@ export default function Profile() {
 				<div className="flex justify-between items-center mb-4">
 					<div>
 						<h1 className="text-2xl font-semibold text-indigo-600">
-							Employee Attendance
+							Admin Profile
 						</h1>
 						<Breadcrumb>
 							<BreadcrumbList>
@@ -145,15 +145,8 @@ export default function Profile() {
 								alt="Profile Picture"
 								width={80}
 								height={80}
-								className="rounded-full object-cover bg-gray-100"
+								className="rounded-full object-cover bg-gray-100 "
 							/>
-							<Button
-								size="icon"
-								variant="outline"
-								className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-white">
-								<Camera className="h-3 w-3" />
-								<span className="sr-only">Change profile picture</span>
-							</Button>
 						</div>
 						<div>
 							<h3 className="text-xl font-semibold">
