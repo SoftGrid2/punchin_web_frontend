@@ -1,12 +1,36 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+function parseJwt(token: string) {
+	try {
+		const base64Url = token.split(".")[1];
+		const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+		const jsonPayload = decodeURIComponent(
+			atob(base64)
+				.split("")
+				.map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+				.join("")
+		);
+		return JSON.parse(jsonPayload);
+	} catch {
+		return {};
+	}
+}
+
 export function middleware(request: NextRequest) {
 	const token = request.cookies.get("token")?.value || "";
-	const id = request.cookies.get("id")?.value || "";
-	const companyId = request.cookies.get("companyId")?.value || "";
-	const companyName = request.cookies.get("companyName")?.value || "";
-	const role = request.cookies.get("role")?.value || "";
+	let id = "";
+	let companyId = "";
+	let companyName = "";
+	let role = "";
+
+	if (token) {
+		const payload = parseJwt(token);
+		id = payload.id || "";
+		companyId = payload.companyId || "";
+		companyName = payload.companyName || "";
+		role = payload.role || "";
+	}
 
 	const pathname = request.nextUrl.pathname;
 
@@ -17,13 +41,12 @@ export function middleware(request: NextRequest) {
 		role,
 	});
 
+	const redirectUrl = `${request.nextUrl.origin}/dashboard?${query.toString()}`;
+
 	if (token && pathname.startsWith("/auth/panel/sso/admin")) {
-		return NextResponse.redirect(
-			new URL(`/dashboard?${query.toString()}`, request.url)
-		);
+		return NextResponse.redirect(redirectUrl);
 	}
 
-	// Redirect to not-found if not authenticated and trying to access protected routes
 	if (!token && !pathname.startsWith("/auth")) {
 		return NextResponse.redirect(new URL("/not-found", request.url));
 	}
