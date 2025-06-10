@@ -7,7 +7,18 @@ const nextConfig = {
 			{
 				protocol: "https",
 				hostname: "punchin.cloud",
-				pathname: "/upload/profiles/**", // unified path for all environments
+				pathname: "/uploads/profiles/**",
+			},
+			{
+				protocol: "https",
+				hostname: "www.punchin.cloud",
+				pathname: "/uploads/profiles/**",
+			},
+			{
+				protocol: "http",
+				hostname: "localhost",
+				port: "5000",
+				pathname: "/uploads/profiles/**",
 			},
 		],
 		unoptimized: false,

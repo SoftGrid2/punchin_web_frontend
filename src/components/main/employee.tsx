@@ -364,19 +364,18 @@ export function Employee() {
 													(att) => att.userId === record.id
 											  )
 											: undefined;
-
 										const profileUrl = record.profileImage
 											? record.profileImage.startsWith("http")
-												? record.profileImage.replace("/Uploads/", "/uploads/")
+												? record.profileImage
+														.replace(/\/Uploads\//g, "/uploads/")
+														.replace(/\/Uploads/g, "/uploads")
 												: `${
 														process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
-														"http://localhost:5000"
-												  }/${record.profileImage.replace(
-														"/Uploads/",
-														"/uploads/"
-												  )}`
+														"https://punchin.cloud"
+												  }/uploads/${record.profileImage
+														.replace(/\/Uploads\//g, "/uploads/")
+														.replace(/\/Uploads/g, "/uploads")}`
 											: null;
-
 										return (
 											<TableRow
 												key={index}
