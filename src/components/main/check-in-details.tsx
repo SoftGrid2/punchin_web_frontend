@@ -40,9 +40,8 @@ export default function CheckInDetails({ checkInData, onClose }: Props) {
 						checkInData.map((entry, index) => (
 							<div key={index} className="grid grid-cols-3 px-6 py-3 border-b">
 								<p className="font-semibold">{entry.time}</p>
-								<p>
-									{entry.latitude}, {entry.longitude}
-								</p>
+								<p>{entry.latitude}</p>
+								<p>{entry.longitude}</p>
 							</div>
 						))
 					)}

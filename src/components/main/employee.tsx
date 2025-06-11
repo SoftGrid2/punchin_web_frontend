@@ -371,10 +371,11 @@ export function Employee() {
 														.replace(/\/Uploads/g, "/uploads")
 												: `${
 														process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
-														"https://punchin.cloud"
-												  }/uploads/${record.profileImage
+														"https://punchin.cloud/uploads/profiles"
+												  }/${record.profileImage
 														.replace(/\/Uploads\//g, "/uploads/")
-														.replace(/\/Uploads/g, "/uploads")}`
+														.replace(/\/Uploads/g, "/uploads")
+														.replace(/^profiles\//, "")}`
 											: null;
 										return (
 											<TableRow
