@@ -20,7 +20,7 @@ export default function CheckInDetails({ checkInData, onClose }: Props) {
 				<div className="bg-indigo-600 text-white px-6 py-4 flex justify-between items-center">
 					<h2 className="text-xl font-semibold">Check In Details</h2>
 					<button onClick={onClose}>
-						<X className="h-6 w-6" />
+						<X className="h-6 w-6 cursor cursor-pointer" />
 					</button>
 				</div>
 
@@ -71,7 +71,7 @@ export default function CheckInDetails({ checkInData, onClose }: Props) {
 				<div className="px-6 py-4">
 					<button
 						onClick={onClose}
-						className="w-full py-3 text-indigo-600 font-medium border border-indigo-600 rounded-md">
+						className="w-full py-3 text-indigo-600 font-medium border border-indigo-600 rounded-md cursor cursor-pointer">
 						Close
 					</button>
 				</div>

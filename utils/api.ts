@@ -7,7 +7,6 @@ export function getCookie(name: string): string | null {
 	return null;
 }
 
-
 export async function login(
 	method: string = "POST",
 	p0: string,
@@ -958,6 +957,38 @@ export const trackUserLocation = async (
 		throw error;
 	}
 };
+
+export async function getUserLocationHistory(userId: string) {
+	try {
+		const token = getCookie("token");
+
+		const response = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/location/history`,
+			{
+				method: "POST", // <-- use POST
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+				credentials: "include",
+				body: JSON.stringify({ userId }), // <-- send userId in body
+			}
+		);
+
+		if (!response.ok) {
+			throw new Error(
+				`Failed to fetch location history: ${response.status} ${response.statusText}`
+			);
+		}
+
+		const data = await response.json();
+		console.log("Location history data:", data);
+		return data;
+	} catch (error) {
+		console.error("❌ Error fetching location history:", error);
+		throw new Error("Could not fetch location history. Please try again.");
+	}
+}
 
 // Create Attendance Policy
 export const createAttendancePolicy = async (policyData: {

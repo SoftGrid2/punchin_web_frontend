@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trackUserLocation, getEmployeeById } from "utils/api"; // updated import
+import { getUserLocationHistory } from "utils/api"; // updated import
 import CheckInDetails from "./check-in-details";
 
 interface Props {
@@ -22,49 +22,25 @@ export default function LocationTrackerWithPopup({ userId }: Props) {
 		setLoading(true);
 		setError("");
 
-		if (!navigator.geolocation) {
-			setError("Geolocation not supported.");
+		try {
+			// ✅ Directly fetch location history by userId (from server)
+			const data = await getUserLocationHistory(userId);
+			const locations = data.locations || [];
+			console.log("📍", locations);
+
+			// ✅ Update UI with fetched data
+			setCheckInData(locations);
+			setShowPopup(true);
+		} catch (err) {
+			console.error("❌ Error fetching location history:", err);
+			setError("Error fetching location history.");
+			setCheckInData([]);
+			setShowPopup(true);
+		} finally {
 			setLoading(false);
-			return;
 		}
 
-		const trackLocation = async () => {
-			navigator.geolocation.getCurrentPosition(
-				async (position) => {
-					const { latitude, longitude } = position.coords;
-
-					try {
-						await trackUserLocation(userId, latitude, longitude);
-						const user = await getEmployeeById(userId);
-						const locations = user.location || [];
-
-						setCheckInData(locations);
-						setShowPopup(true);
-					} catch (err) {
-						console.error(err);
-						setError("Error tracking or fetching locations.");
-						setCheckInData([]);
-						setShowPopup(true);
-					}
-				},
-				(err) => {
-					console.error(err);
-					setError("Permission denied or location unavailable.");
-				}
-			);
-		};
-
-		// First tracking immediately
-		await trackLocation();
-		setLoading(false);
-
-		// Clear any existing interval
-		if (locationIntervalRef.current) {
-			clearInterval(locationIntervalRef.current);
-		}
-
-		// Set tracking interval (2 minutes)
-		locationIntervalRef.current = setInterval(trackLocation, 2 * 60 * 1000);
+		// ❌ Remove geolocation & interval logic since it's not needed anymore
 	};
 
 	// Optional: Stop tracking when the component unmounts
@@ -84,7 +60,6 @@ export default function LocationTrackerWithPopup({ userId }: Props) {
 				className="px-8 w-full px-4 py-2 mt-2 mr-8 bg-indigo-600 text-white cursor-pointer rounded-md hover:bg-indigo-700 disabled:opacity-50">
 				{loading ? "Tracking..." : "Track "}
 			</button>
-
 
 			{showPopup && (
 				<CheckInDetails

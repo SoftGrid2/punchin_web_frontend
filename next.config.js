@@ -20,6 +20,12 @@ const nextConfig = {
 				port: "5000",
 				pathname: "/uploads/profiles/**",
 			},
+			{
+				protocol: "http",
+				hostname: "localhost",
+				port: "5000",
+				pathname: "/Uploads/profiles/**", 
+			},
 		],
 		unoptimized: false,
 	},
