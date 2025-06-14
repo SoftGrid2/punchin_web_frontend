@@ -28,6 +28,7 @@ import { Input } from "./input";
 import LeaveRequestCard from "./leave-request";
 import { Badge } from "./badge";
 import { User } from "next-auth";
+import { Button } from "./button";
 
 interface LeaveRequest {
 	applyDate: ReactNode;
@@ -37,7 +38,7 @@ interface LeaveRequest {
 	userId: string;
 	name: string;
 	role: string;
-	status: "Approved" | "Rejected" | "Requested";
+	status: "Approved" | "Rejected" | "Pending";
 	profileImage?: string;
 	leaveId?: string;
 	employeeId?: string;
@@ -141,6 +142,28 @@ export function Leave() {
 			.some((field) => field.toLowerCase().includes(searchTerm.toLowerCase()))
 	);
 
+	const [currentPage, setCurrentPage] = useState(1);
+	const itemsPerPage = 5;
+
+	const totalPages = Math.ceil(filteredLeaveRecords.length / itemsPerPage);
+	const paginatedRecords = filteredLeaveRecords.slice(
+		(currentPage - 1) * itemsPerPage,
+		currentPage * itemsPerPage
+	);
+
+	const handlePrevious = (event: React.MouseEvent<HTMLButtonElement>): void => {
+		event.preventDefault();
+		if (currentPage > 1) {
+			setCurrentPage((prevPage) => prevPage - 1);
+		}
+	};
+
+	const handleNext = (event: React.MouseEvent<HTMLButtonElement>): void => {
+		event.preventDefault();
+		if (currentPage < totalPages) {
+			setCurrentPage((prevPage) => prevPage + 1);
+		}
+	};
 	return (
 		<div className="relative space-y-6">
 			<div className="flex items-center justify-between mb-4">
@@ -212,8 +235,8 @@ export function Leave() {
 							</TableRow>
 						</TableHeader>
 						<TableBody>
-							{filteredLeaveRecords.length > 0 ? (
-								filteredLeaveRecords.map((leave, index) => {
+							{paginatedRecords.length > 0 ? (
+								paginatedRecords.map((leave, index) => {
 									const profileUrl = leave.profileImage
 										? leave.profileImage.startsWith("http")
 											? leave.profileImage
@@ -259,16 +282,16 @@ export function Leave() {
 													{leave.status === "Approved" ? (
 														<Badge
 															variant="outline"
-															className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">
+															className="bg-green-100 text-green-800 px-4 border-green-200 hover:bg-green-100">
 															Approved
 														</Badge>
 													) : leave.status === "Rejected" ? (
 														<Badge variant="destructive">Rejected</Badge>
-													) : leave.status === "Requested" ? (
+													) : leave.status === "Pending" ? (
 														<Badge
 															variant="outline"
 															className="bg-blue-100 text-blue-800 hover:bg-blue-200">
-															Pending
+															Requested
 														</Badge>
 													) : null}
 												</button>
@@ -286,6 +309,31 @@ export function Leave() {
 								</TableRow>
 							)}
 						</TableBody>
+						<tfoot>
+							<tr>
+								<td colSpan={10}>
+									<div className="w-full flex justify-between items-center gap-6 py-4 px-6">
+										<Button
+											onClick={handlePrevious}
+											disabled={currentPage === 1}
+											variant="outline"
+											className="min-w-[100px] cursor cursor-pointer">
+											Previous
+										</Button>
+										<span className="text-gray-700 font-medium">
+											Page {currentPage} of {totalPages}
+										</span>
+										<Button
+											onClick={handleNext}
+											disabled={currentPage === totalPages}
+											variant="outline"
+											className="min-w-[100px] cursor cursor-pointer">
+											Next
+										</Button>
+									</div>
+								</td>
+							</tr>
+						</tfoot>
 					</Table>
 				)}
 			</div>
@@ -310,6 +358,7 @@ export function Leave() {
 						totalDays: selectedLeave.totalDays || 0,
 					}}
 					employee={{
+						userId: selectedLeave.userId || "",
 						name: selectedLeave.name || "",
 						role: selectedLeave.role || "",
 						profileImage: selectedLeave.profileImage || "",

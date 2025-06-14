@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useEffect } from "react";
-import { Camera, Upload } from "lucide-react";
+import { Camera, ChevronLeft, Upload } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/main/input";
@@ -66,6 +66,8 @@ export default function CompanyRegistration() {
 		locations: [] as CompanyLocationType[],
 	});
 	const [branchCount, setBranchCount] = useState<number>(0);
+	const userIdFromURL = searchParams.get("id") || "";
+	const roleFromURL = searchParams.get("role") || "";
 	const companyIdFromURL = searchParams.get("companyId") || "";
 	const companyNameFromURL = searchParams.get("companyName") || "";
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -354,52 +356,53 @@ export default function CompanyRegistration() {
 			<div className="mb-4 ml-4">
 				<button
 					onClick={() => {
-						const id = "";
-						const companyId = companyDetails.companyId;
-						const companyName = companyDetails.companyName;
-						const role = "";
+						const id = userIdFromURL;
+						const companyId = companyIdFromURL;
+						const companyName = companyNameFromURL;
+						const role = roleFromURL;
 						router.push(
 							`/dashboard?id=${id}&companyId=${companyId}&companyName=${encodeURIComponent(
 								companyName ?? ""
 							)}&role=${encodeURIComponent(role ?? "")}`
 						);
 					}}
-					className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
-					← Back to Dashboard
+					className="inline-flex items-center px-4 py-2 cursor cursor-pointer mt-4 text-indigo-600 hover:text-indigo-700 transition transition-all  rounded-md ">
+					<ChevronLeft/>Back
 				</button>
-			</div>
-			{/* Progress Steps */}
-			<div className="flex justify-end mb-4 mr-8 mt-4">
-				<div className="flex items-center gap-2">
-					<div className="flex items-center ">
-						<div
-							className={cn(
-								"w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer",
-								step >= 1 ? "bg-indigo-600 text-white" : "bg-gray-200"
-							)}
-							onClick={() => setStep(1)}>
-							1
+
+				{/* Progress Steps */}
+				<div className="flex justify-end mb-4 mr-8 mt-4">
+					<div className="flex items-center gap-2">
+						<div className="flex items-center ">
+							<div
+								className={cn(
+									"w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer",
+									step >= 1 ? "bg-indigo-600 text-white" : "bg-gray-200"
+								)}
+								onClick={() => setStep(1)}>
+								1
+							</div>
+							<div
+								className={cn(
+									"w-12 h-0.5 mx-2",
+									step >= 2 ? "bg-indigo-600" : "bg-gray-200"
+								)}
+							/>
 						</div>
 						<div
 							className={cn(
-								"w-12 h-0.5 mx-2",
-								step >= 2 ? "bg-indigo-600" : "bg-gray-200"
+								"w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer",
+								step >= 2 ? "bg-indigo-600 text-white" : "bg-gray-200"
 							)}
-						/>
-					</div>
-					<div
-						className={cn(
-							"w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer",
-							step >= 2 ? "bg-indigo-600 text-white" : "bg-gray-200"
-						)}
-						onClick={() => setStep(2)}>
-						2
+							onClick={() => setStep(2)}>
+							2
+						</div>
 					</div>
 				</div>
 			</div>
 
 			{step === 1 ? (
-				<Card className="max-w-4xl mx-auto p-6">
+				<Card className="max-w-4xl mx-auto p-6 ">
 					<h1 className="text-2xl font-semibold text-indigo-600 mb-8">
 						Company Details
 					</h1>

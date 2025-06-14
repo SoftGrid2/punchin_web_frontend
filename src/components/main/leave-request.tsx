@@ -23,6 +23,7 @@ interface Leave {
 }
 
 interface Employee {
+	userId: ReactNode;
 	profileImage?: string;
 	name: string;
 	role: string;
@@ -111,20 +112,20 @@ export default function LeaveRequestCard({
 
 				{/* Profile Section */}
 				<div className="p-4 flex items-start gap-4">
-					<div className="relative h-20 w-20 rounded-full overflow-hidden">
+					<div className="relative w-20 h-20 rounded-full overflow-hidden border border-gray-200 shadow">
 						<Image
 							src={employee?.profileImage || "/p.jpg"}
 							alt="Profile picture"
-							width={80}
-							height={80}
-							className="object-cover rounded-full"
+							fill
+							className="object-cover"
 						/>
 					</div>
+
 					<div className="flex-1">
 						<h3 className="text-lg font-semibold text-gray-800">
 							{employee?.name}
 						</h3>
-						<p className="text-sm text-gray-600">ID: {leave.userId}</p>
+						<p className="text-sm text-gray-600">ID: {employee?.userId}</p>
 						<p className="text-sm text-gray-600">Role: {employee?.role}</p>
 					</div>
 					<div className="text-sm text-gray-600 mt-1">
@@ -176,7 +177,7 @@ export default function LeaveRequestCard({
 								{leave.status}
 							</span>
 						) : (
-							<span className="bg-amber-100 text-amber-800 hover:bg-amber-200 px-4 py-2 rounded-full text-sm">
+							<span className="bg-blue-100 text-blue-800 hover:bg-blue-200 px-4 py-2 rounded-full text-sm">
 								{leave.status}
 							</span>
 						)}
@@ -184,7 +185,7 @@ export default function LeaveRequestCard({
 				</div>
 
 				{/* Buttons */}
-				<div className="px-4 pb-6 flex gap-4">
+				<div className="px-4 pb-6 flex gap-4 ">
 					{leave.status === "Rejected" ? (
 						<>
 							<button
@@ -194,7 +195,7 @@ export default function LeaveRequestCard({
 							</button>
 							<button
 								disabled
-								className="flex-1 py-2 bg-gray-200 text-gray-500 rounded-md cursor-not-allowed">
+								className="flex-1 py-2  bg-gray-200 text-gray-500 rounded-md cursor-not-allowed">
 								Approve
 							</button>
 						</>
@@ -202,7 +203,7 @@ export default function LeaveRequestCard({
 						<>
 							<button
 								disabled
-								className="flex-1 py-2 border border-gray-300 rounded-md text-gray-500 bg-gray-200 cursor-not-allowed">
+								className="flex-1  py-2 border border-gray-300 rounded-md text-gray-500 bg-gray-200 cursor-not-allowed">
 								Reject
 							</button>
 							<button
@@ -214,13 +215,13 @@ export default function LeaveRequestCard({
 					) : (
 						<>
 							<button
-								className="flex-1 py-2 border border-gray-300 rounded-md text-gray-800 font-medium hover:bg-gray-50 transition-colors"
+								className="flex-1 py-2 cursor cursor-pointer border border-gray-300 rounded-md text-gray-800 font-medium hover:bg-gray-50 transition-colors"
 								onClick={handleReject}
 								disabled={loading}>
 								Reject
 							</button>
 							<button
-								className="flex-1 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors"
+								className="flex-1 py-2 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors cursor cursor-pointer"
 								onClick={handleApprove}
 								disabled={loading}>
 								{loading ? "Processing..." : "Approve"}

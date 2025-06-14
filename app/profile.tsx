@@ -139,15 +139,15 @@ export default function Profile() {
 				{/* Profile Card */}
 				<Card className="p-6 mb-6">
 					<div className="flex items-center gap-4">
-						<div className="relative">
+						<div className="relative w-24 h-24">
 							<Image
 								src={adminDataList[0]?.profileImage || "/p.jpg"}
 								alt="Profile Picture"
-								width={80}
-								height={80}
-								className="rounded-full object-cover bg-gray-100 "
+								fill
+								className="rounded-full object-cover bg-gray-100"
 							/>
 						</div>
+
 						<div>
 							<h3 className="text-xl font-semibold">
 								{adminDataList[0]?.name || "Admin Name"}

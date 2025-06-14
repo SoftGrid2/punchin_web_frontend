@@ -79,7 +79,6 @@ export function Sidebar() {
 
 	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
 
-
 	useEffect(() => {
 		const fetchCompanyProfile = async () => {
 			try {
@@ -118,13 +117,12 @@ export function Sidebar() {
 					href={`/profile${getQueryParams()}`}
 					className="flex items-center justify-center w-52 hover:bg-indigo-500 cursor-pointer rounded-lg p-3 transition">
 					{/* Avatar */}
-					<div className="relative h-16 w-16 rounded-full overflow-hidden flex items-center justify-center">
+					<div className="relative w-40  rounded-full overflow-hidden flex items-center justify-center">
 						<Avatar>
 							<AvatarImage
 								src={adminProfileImage || "/default-avatar.jpg"} // Fallback image
 								alt={adminName}
-								width={100}
-								height={100}
+								className="rounded-full object-cover bg-gray-100"
 							/>
 						</Avatar>
 					</div>

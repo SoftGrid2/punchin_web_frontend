@@ -186,6 +186,7 @@ export function EmployeeDashboard() {
 	}, []);
 
 	interface LeaveRecord {
+		profileImage: string;
 		appliedDateRange: string;
 		totalDays: string;
 		leaveReason: string;
@@ -237,6 +238,7 @@ export function EmployeeDashboard() {
 
 				// ✅ Fetch Total Leaves
 				const leaveData = await getTotalLeavesByCompany(validCompanyId);
+				console.log("Leave Data:", leaveData);
 				setLeaveRecords(leaveData?.leaveRecords || []);
 				setTotalLeaves(leaveData?.totalLeaves || 0);
 
@@ -330,7 +332,8 @@ export function EmployeeDashboard() {
 					appliedDateRange: record.appliedDateRange || "N/A",
 				}))}
 				leaveRecords={leaveRecords.map((record) => ({
-					...record,
+					profileImage: record.profileImage || "",
+					name: record.name || "N/A",
 					date: record.date || "N/A",
 					status: record.status || "N/A",
 				}))}

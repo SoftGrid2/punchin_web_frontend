@@ -8,7 +8,7 @@ import {
 } from "@/components/main/card";
 import { Button } from "@/components/ui/utilitycomponents/button";
 import { Badge } from "@/components/main/badge";
-import { Avatar, AvatarFallback } from "@/components/main/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/main/avatar";
 import { ChevronDown } from "lucide-react";
 import AttendancePieChart from "../../src/components/main/AttendancePieChart";
 import ChartsGridSkeleton from "@/components/ui/skeleton/ChartsGridSkeleton";
@@ -37,6 +37,7 @@ interface ChartsGridProps {
 		appliedDateRange: string;
 	}[];
 	leaveRecords: {
+		profileImage: any;
 		name: string;
 		date: string;
 		status: string;
@@ -58,6 +59,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 	}, []);
 
 	interface Leave {
+		profileImage: string;
 		totalDays: number;
 		userId?: string;
 		userid?: string;
@@ -205,7 +207,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 													<div className="flex items-center gap-3">
 														<Avatar>
 															<AvatarFallback>
-																{item.name.charAt(0)}
+																{item.profileImage}
 															</AvatarFallback>
 														</Avatar>
 														<div>
@@ -256,8 +258,17 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 										}>
 										<div className="flex items-center gap-3">
 											<Avatar>
-												<AvatarFallback>{item.name.charAt(0)}</AvatarFallback>
+												{item.profileImage ? (
+													<AvatarImage
+														src={item.profileImage}
+														alt={item.name}
+													/>
+												) : null}
+												<AvatarFallback>
+													{item.name?.charAt(0).toUpperCase()}
+												</AvatarFallback>
 											</Avatar>
+
 											<div>
 												<h4 className="font-medium text-sm sm:text-base truncate">
 													{item.name}
@@ -275,7 +286,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 										{item.status === "Approved" && (
 											<Badge
 												variant="outline"
-												className="rounded-md bg-green-100 text-green-800 hover:bg-green-200">
+												className=" bg-green-100 px-4 text-green-800 hover:bg-green-200">
 												Approved
 											</Badge>
 										)}
@@ -284,15 +295,15 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 											<Badge variant="destructive">Rejected</Badge>
 										)}
 
-										{item.status === "Requested" && (
+										{item.status === "Pending" && (
 											<Badge
 												variant="outline"
-												className="rounded-md bg-blue-100 text-blue-800 hover:bg-blue-200">
-												Pending
+												className="bg-blue-100 px-3 text-blue-800 hover:bg-blue-200">
+												Requested
 											</Badge>
 										)}
 
-										{!["Approved", "Rejected", "Requested"].includes(
+										{!["Approved", "Rejected", "Pending"].includes(
 											item.status
 										) && (
 											<Badge
@@ -370,22 +381,28 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 								userId: selectedLeave.userId || "",
 								leaveId: selectedLeave.leaveId || "",
 								employeeId: selectedLeave.employeeId || "",
-								date: selectedLeave.date,
+								date: selectedLeave.date || "",
 								type: selectedLeave.type || "",
 								startDate: selectedLeave.startDate || "",
 								endDate: selectedLeave.endDate || "",
-								leaveReason: selectedLeave.type,
-								applyDate: selectedLeave.applyDate || "",
+								leaveReason: selectedLeave.leaveReason || "",
+								applyDate: selectedLeave.applyDate
+									? String(selectedLeave.applyDate)
+									: "",
 								reason: selectedLeave.leaveReason || "",
 								status: selectedLeave.status || "Unknown",
 								totalDays: selectedLeave.totalDays || 0,
 							}}
-							employee={{
-								name: selectedLeave.name,
-								role: selectedLeave.role || "",
-								profileImage: "",
+							onClose={() => {
+								setSelectedLeave(null);
+								setShowModal(false);
 							}}
-							onClose={() => setSelectedLeave(null)}
+							employee={{
+								userId: selectedLeave.userId || "",
+								name: selectedLeave.name || "",
+								role: selectedLeave.role || "",
+								profileImage: selectedLeave.profileImage || "",
+							}}
 						/>
 					)}
 				</div>
