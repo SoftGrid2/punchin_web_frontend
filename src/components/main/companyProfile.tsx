@@ -57,7 +57,7 @@ const CompleteProfileModal: React.FC<CompleteProfileModalProps> = ({
 				transition={{ duration: 1, type: "spring", stiffness: 50 }}
 				className="bg-[#2C4EFF] text-white rounded-lg p-6 relative">
 				<button
-					className="absolute top-3 right-4 text-white text-2xl font-bold"
+					className="absolute top-3 right-4 text-white text-2xl font-bold cursor cursor-pointer"
 					onClick={onClose}>
 					&times;
 				</button>
@@ -78,6 +78,16 @@ const CompleteProfileModal: React.FC<CompleteProfileModalProps> = ({
 							<UserPlus2 className="w-4" />
 						</span>
 						Add your employees effortlessly and manage them in one place.
+					</li>
+					<li className="flex items-center">
+						<span className="mr-2">📋</span>
+						Set your full-day and half-day hours for accurate attendance
+						tracking.
+					</li>
+					<li className="flex items-center">
+						<span className="mr-2">⏳</span>
+						Define late arrival and early leave allowances with ease. at policy
+						tab
 					</li>
 				</ul>
 				<div className="flex justify-end gap-12">
