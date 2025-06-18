@@ -31,7 +31,7 @@ export default function ForgotPassword() {
 	};
 
 	return (
-		<div className="flex items-center justify-center h-screen">
+		<div className="flex items-center justify-center h-screen bg-gradient-to-br from-indigo-400 via-indigo-200-200 to-indigo-50">
 			<div className="w-full max-w-md p-8 bg-white bg-opacity-90 shadow-lg rounded-3xl backdrop-blur-lg">
 				<h1 className="text-4xl font-bold text-indigo-600 mb-12 text-center">
 					Forgot Password

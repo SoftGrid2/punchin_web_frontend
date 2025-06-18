@@ -18,6 +18,7 @@ import {
 	getUserActivityStats,
 	getCompanyLeaveRequests,
 	getCompanyProfile,
+	getDailyAttendanceByCompany,
 } from "utils/api";
 import { useSearchParams } from "next/navigation";
 import EmployeeTable from "../../../app/common/employeeTable";
@@ -202,6 +203,9 @@ export function EmployeeDashboard() {
 	const [companyId, setCompanyId] = useState<string | null>(null);
 	const [userId, setUserId] = useState<string | null>(null);
 	const [companyName, setCompanyName] = useState<string | null>(null);
+	const [companyAttendance, setCompanyAttendance] = useState<any[]>([]);
+	const [dailyAttendance, setDailyAttendance] = useState([]);
+	const [isLoading, setIsLoading] = useState(false);
 
 	useEffect(() => {
 		const user = getUserFromCookie();
@@ -223,35 +227,29 @@ export function EmployeeDashboard() {
 
 		const fetchStatsAndAttendance = async () => {
 			try {
-				// ✅ Fetch Total Employees
 				const users = await getUsersByCompany(validCompanyId);
+				console.log("Users Data:", users);
 				setTotalEmployees(users?.length || 0);
 				setEmployees(users || []);
+
 				const uniqueDepartments = [
 					...new Set(
-						users
-							.map((user: { department: any }) => user.department)
-							.filter(Boolean)
+						users.map((u: { department: any }) => u.department).filter(Boolean)
 					),
 				];
 				setDepartments(uniqueDepartments as string[]);
 
-				// ✅ Fetch Total Leaves
 				const leaveData = await getTotalLeavesByCompany(validCompanyId);
-				console.log("Leave Data:", leaveData);
 				setLeaveRecords(leaveData?.leaveRecords || []);
 				setTotalLeaves(leaveData?.totalLeaves || 0);
 
-				// ✅ Fetch Active vs Inactive Users
 				const userStats = await getUserActivityStats(validCompanyId);
-
 				if (userStats) {
 					setActiveUsers(userStats.activeUsers || 0);
 					setInactiveUsers(userStats.inactiveUsers || 0);
 					setAttendanceStats(userStats.attendanceStats || {});
 				}
 
-				// ✅ Calculate New Employees (Joined in the Last 30 Days)
 				const today = new Date();
 				const thirtyDaysAgo = new Date();
 				thirtyDaysAgo.setDate(today.getDate() - 30);
@@ -262,19 +260,13 @@ export function EmployeeDashboard() {
 				).length;
 				setNewEmployees(newEmployeesCount || 0);
 
-				// ✅ Fetch Daily Attendance
-				const formattedDate = today.toISOString().split("T")[0]; // YYYY-MM-DD format
+				const formattedDate = today.toISOString().split("T")[0];
 				const attendanceData = await getCompanyData(
 					validCompanyId,
 					formattedDate
 				);
 				setCompanyData(attendanceData || []);
 
-				// // ✅ Fetch Total Requests
-				// const companyRequests = await getCompanyRequests(validCompanyId);
-				// setCompanyRequests(companyRequests.requests || []);
-
-				// ✅ Fetch Leave Requests for the Company
 				const leaveRequests = await getCompanyLeaveRequests(validCompanyId);
 				setLeaveRequests(leaveRequests.requests || []);
 			} catch (error) {
@@ -283,6 +275,40 @@ export function EmployeeDashboard() {
 		};
 
 		fetchStatsAndAttendance();
+	}, [validCompanyId]);
+
+	// ✅ Second API: Only Daily Attendance Summary
+	useEffect(() => {
+		async function fetchDailyAttendance() {
+			setIsLoading(true);
+			try {
+				const data = await getDailyAttendanceByCompany(validCompanyId);
+				console.log("Daily Attendance Data:", data);
+
+				if (!data || !Array.isArray(data.attendance)) {
+					console.warn("❗ Unexpected attendance data format", data);
+					return;
+				}
+
+				const filteredAttendance = data.attendance.map((record: any) => ({
+					userId: record.userId,
+					status: record.status,
+					checkIn: record.checkIn,
+					checkOut: record.checkOut,
+					totalHours: record.totalHours,
+				}));
+
+				setDailyAttendance(filteredAttendance);
+			} catch (error) {
+				console.error("❌ Error fetching daily attendance:", error);
+			} finally {
+				setIsLoading(false);
+			}
+		}
+
+		if (validCompanyId) {
+			fetchDailyAttendance();
+		}
 	}, [validCompanyId]);
 
 	return (
@@ -331,12 +357,7 @@ export function EmployeeDashboard() {
 							: 0,
 					appliedDateRange: record.appliedDateRange || "N/A",
 				}))}
-				leaveRecords={leaveRecords.map((record) => ({
-					profileImage: record.profileImage || "",
-					name: record.name || "N/A",
-					date: record.date || "N/A",
-					status: record.status || "N/A",
-				}))}
+				leaveRecords={leaveRecords as any}
 			/>
 
 			{/* Employee Table */}

@@ -63,7 +63,10 @@ export default function LocationTrackerWithPopup({ userId }: Props) {
 
 			{showPopup && (
 				<CheckInDetails
-					checkInData={checkInData}
+					checkInData={checkInData.map(({ time, ...rest }) => ({
+						dateTime: time,
+						...rest,
+					}))}
 					onClose={() => setShowPopup(false)}
 				/>
 			)}

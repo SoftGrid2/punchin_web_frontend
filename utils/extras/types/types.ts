@@ -2,6 +2,8 @@ import { ReactNode } from "react";
 
 // app/types.ts
 export interface Employee {
+	dailyAttendance: any;
+	employeeId: ReactNode;
 	endTime: ReactNode;
 	startTime: string;
     workingHours: string;

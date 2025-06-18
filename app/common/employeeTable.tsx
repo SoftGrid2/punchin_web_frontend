@@ -79,7 +79,6 @@ const EmployeeTable = ({
 
 	const triggerRefresh = useGlobalRefreshStore((s) => s.triggerRefresh);
 
-	// Simulate loading (replace with actual data fetching logic)
 	useEffect(() => {
 		const fetchData = async () => {
 			try {
@@ -103,7 +102,7 @@ const EmployeeTable = ({
 			fetchData();
 		}
 		triggerRefresh();
-	}, [companyId, userId]);
+	}, [userId]);
 
 	const handleRowClick = (e: React.MouseEvent, employee: any) => {
 		e.preventDefault();
@@ -268,9 +267,7 @@ const EmployeeTable = ({
 							<TableBody>
 								{paginatedData.length > 0 ? (
 									paginatedData.map((record, index) => {
-										const dailyAttendance = attendance.daily.find(
-											(att: { userId: string }) => att.userId === record.id
-										);
+										const dailyAttendance = record.dailyAttendance;
 
 										const profileUrl = record.profileImage
 											? record.profileImage.startsWith("http")
@@ -320,59 +317,75 @@ const EmployeeTable = ({
 													{record.role}
 												</TableCell>
 												<TableCell className="text-center">
-													{dailyAttendance?.status === "Absent" ? (
-														<Badge
-															variant="destructive"
-															className="font-normal">
-															Absent
-														</Badge>
-													) : dailyAttendance?.status === "Late In" ? (
-														<Badge
-															variant="outline"
-															className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100">
-															Late In
-														</Badge>
-													) : dailyAttendance?.status === "Full Day" ||
-													  dailyAttendance?.status === "On Time" ? (
-														<Badge
-															variant="outline"
-															className="bg-green-100 text-green-800 border-green-200 hover:bg-green-100">
+													{dailyAttendance?.status ? (
+														<span
+															className={`px-2 py-1 text-xs font-semibold uppercase tracking-wide rounded
+        ${
+					dailyAttendance.status === "Full Day" ||
+					dailyAttendance.status === "On Time"
+						? "bg-green-100 text-green-700"
+						: dailyAttendance.status === "Absent"
+						? "bg-red-100 text-red-700"
+						: dailyAttendance.status === "Late In"
+						? "bg-amber-100 text-amber-700"
+						: dailyAttendance.status === "Early Leave"
+						? "bg-yellow-100 text-yellow-700"
+						: " text-gray-700"
+				}
+      `}>
 															{dailyAttendance.status}
-														</Badge>
-													) : dailyAttendance?.status === "Early Leave" ? (
-														<Badge
-															variant="outline"
-															className="bg-yellow-100 text-yellow-800 border-yellow-200 hover:bg-yellow-100">
-															Early Leave
-														</Badge>
+														</span>
 													) : (
-														"--"
+														<span className="block px-2 py-1 text-xs text-gray-500 font-medium">
+															Not Active
+														</span>
 													)}
 												</TableCell>
 
 												<TableCell className="text-center">
-													{dailyAttendance?.checkIn
-														? new Date(
+													{dailyAttendance?.checkIn ? (
+														<span className="block px-2 py-1 text-sm text-green-700 font-medium bg-green-50">
+															{new Date(
 																dailyAttendance.checkIn
-														  ).toLocaleTimeString([], {
+															).toLocaleTimeString([], {
 																hour: "2-digit",
 																minute: "2-digit",
-														  })
-														: "--"}
-												</TableCell>
-												<TableCell className="text-center">
-													{dailyAttendance?.checkOut
-														? new Date(
-																dailyAttendance.checkOut
-														  ).toLocaleTimeString([], {
-																hour: "2-digit",
-																minute: "2-digit",
-														  })
-														: "--"}
+															})}
+														</span>
+													) : (
+														<span className="block px-2 py-1 text-xs text-gray-400 italic">
+															Not Checked In
+														</span>
+													)}
 												</TableCell>
 
 												<TableCell className="text-center">
-													{dailyAttendance?.totalHours ?? "--"}
+													{dailyAttendance?.checkOut ? (
+														<span className="block px-2 py-1 text-sm text-blue-700 font-medium bg-blue-50">
+															{new Date(
+																dailyAttendance.checkOut
+															).toLocaleTimeString([], {
+																hour: "2-digit",
+																minute: "2-digit",
+															})}
+														</span>
+													) : (
+														<span className="block px-2 py-1 text-sm text-gray-700 italic">
+															--
+														</span>
+													)}
+												</TableCell>
+
+												<TableCell className="text-center">
+													{dailyAttendance?.totalHours ? (
+														<span className="block px-2 py-1 text-sm text-indigo-800  font-medium">
+															{dailyAttendance.totalHours}
+														</span>
+													) : (
+														<span className="block px-2 py-1 text-sm text-gray-700 italic">
+															--
+														</span>
+													)}
 												</TableCell>
 											</TableRow>
 										);

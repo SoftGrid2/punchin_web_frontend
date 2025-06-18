@@ -5,7 +5,7 @@ import Image from "next/image";
 
 interface Props {
 	checkInData: {
-		time: string;
+		dateTime: string;
 		latitude: string;
 		longitude: string;
 	}[];
@@ -39,7 +39,7 @@ export default function CheckInDetails({ checkInData, onClose }: Props) {
 					) : (
 						checkInData.map((entry, index) => (
 							<div key={index} className="grid grid-cols-3 px-6 py-3 border-b">
-								<p className="font-semibold">{entry.time}</p>
+								<p className="font-semibold">{entry.dateTime}</p>
 								<p>{entry.latitude}</p>
 								<p>{entry.longitude}</p>
 							</div>

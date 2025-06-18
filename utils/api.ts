@@ -253,6 +253,40 @@ export async function getUsersByCompany(companyId: string) {
 	}
 }
 
+export async function getDailyAttendanceByCompany(companyId: string) {
+	const token = getCookie("token");
+	if (!token) {
+		console.error("No token");
+		return null;
+	}
+
+	// Get today's date
+	const today = new Date().toISOString().split("T")[0];
+
+	try {
+		const res = await fetch(
+			`${process.env.NEXT_PUBLIC_API_URL}/status/daily/${companyId}/${today}`,
+			{
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
+
+		if (!res.ok) {
+			const err = await res.json();
+			throw new Error(err.error || "Failed to fetch attendance");
+		}
+
+		return await res.json();
+	} catch (err) {
+		console.error("❌ Error fetching attendance:", err);
+		return null;
+	}
+}
+
 export async function getTotalLeavesByCompany(companyId: string) {
 	const token = getCookie("token");
 

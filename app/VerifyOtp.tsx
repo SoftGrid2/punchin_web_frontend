@@ -61,7 +61,7 @@ export default function VerifyOtp() {
 	
 
 	return (
-		<div className="flex items-center justify-center h-screen bg-gray-100">
+		<div className="flex items-center justify-center h-screen bg-gradient-to-br from-indigo-400 via-indigo-200-200 to-indigo-50">
 			<div className="w-full max-w-md p-8 bg-white rounded-lg shadow-lg">
 				<h2 className="text-xl font-semibold text-center mb-4">
 					Please enter the One-Time Password

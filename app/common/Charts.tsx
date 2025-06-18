@@ -21,6 +21,23 @@ import {
 	DialogTrigger,
 } from "@/components/ui/utilitycomponents/dialog";
 
+interface LeaveRecords {
+	profileImage?: string;
+	name: string;
+	date: string;
+	status: string;
+	leaveId: string;
+	userId: string;
+	employeeId: string;
+	type: string;
+	startDate: string;
+	endDate: string;
+	leaveReason: string;
+	applyDate: string;
+	role: string;
+	totalDays: number;
+}
+
 interface ChartsGridProps {
 	attendanceStats: {
 		FullDay: number;
@@ -36,12 +53,7 @@ interface ChartsGridProps {
 		totalDays: number;
 		appliedDateRange: string;
 	}[];
-	leaveRecords: {
-		profileImage: any;
-		name: string;
-		date: string;
-		status: string;
-	}[];
+	leaveRecords: LeaveRecords[];
 }
 
 const ChartsGrid: React.FC<ChartsGridProps> = ({
@@ -183,12 +195,15 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 							{leaveRecords.length > 5 && (
 								<Dialog>
 									<DialogTrigger asChild>
-										<Button variant="link" size="sm" className="text-gray-500">
+										<Button
+											variant="link"
+											size="sm"
+											className="text-gray-500 cursor cursor-pointer">
 											View All
 										</Button>
 									</DialogTrigger>
 
-									<DialogContent className="max-h-[80vh] overflow-y-auto">
+									<DialogContent className="max-h-[100vh] overflow-y-auto">
 										<DialogHeader>
 											<DialogTitle>All Leave Applications</DialogTitle>
 										</DialogHeader>
@@ -201,15 +216,23 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 													onClick={() =>
 														handleLeaveClick({
 															...item,
+															profileImage: item.profileImage ?? "",
 															totalDays: (item as any).totalDays ?? 0,
 														})
 													}>
 													<div className="flex items-center gap-3">
 														<Avatar>
-															<AvatarFallback>
-																{item.profileImage}
-															</AvatarFallback>
+															<img
+																src={item.profileImage}
+																alt={item.name}
+																className="w-full h-full object-cover rounded-full"
+																onError={(e) => {
+																	// fallback in case image fails
+																	e.currentTarget.style.display = "none";
+																}}
+															/>
 														</Avatar>
+
 														<div>
 															<h4 className="font-medium text-sm sm:text-base truncate">
 																{item.name}
@@ -226,8 +249,8 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 													</div>
 													<Badge
 														className={`rounded-md ${
-															item.status === "Pending"
-																? "bg-amber-100 text-amber-800 hover:bg-amber-200"
+															item.status === "Rejected"
+																? "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"
 																: item.status === "Requested"
 																? "bg-blue-100 text-blue-800 hover:bg-blue-200"
 																: item.status === "Approved"
@@ -253,6 +276,7 @@ const ChartsGrid: React.FC<ChartsGridProps> = ({
 										onClick={() =>
 											handleLeaveClick({
 												...item,
+												profileImage: item.profileImage ?? "",
 												totalDays: (item as any).totalDays ?? 0,
 											})
 										}>

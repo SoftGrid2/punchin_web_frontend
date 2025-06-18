@@ -36,11 +36,11 @@ export default function Login() {
 				</div>
 
 				{/* Error Message */}
-				{isError && (
+				{/* {isError && (
 					<div className="bg-red-500 text-white text-center p-3 rounded-lg mb-4">
 						{error?.message}
 					</div>
-				)}
+				)} */}
 
 				<form className="space-y-6" onSubmit={handleLogin}>
 					{/* Email Input */}
